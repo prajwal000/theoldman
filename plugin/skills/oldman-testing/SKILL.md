@@ -17,7 +17,7 @@ A test exists to fail when the code is wrong. A suite that always passes proves 
 - Keep tests deterministic: fixed clock and seeds, no dependence on test order or a real network.
 - Name each test after the behaviour it checks, such as `rejects an expired token`.
 - Use made-up data in fixtures.
-- Run the tests and report the real result, failures included.
+- Run the tests and report the real result, failures included. If the test runner is not found, install the project's dependencies first, then undo any lockfile change the task did not need.
 
 ## Don't
 

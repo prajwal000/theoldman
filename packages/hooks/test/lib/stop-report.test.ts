@@ -24,9 +24,10 @@ describe('blockReason', () => {
       'theoldman: code changed in this session. Before you finish:',
       '1. Run the theoldman:oldman-reviewer subagent with the prompt: Review the diff at /p/.theoldman/state/s1/diff.patch. Read the topic rules in /p/.theoldman/state/s1/review-rules.md first.',
       '2. If the reviewer\'s reply is exactly "No issues found.", skip this step. Otherwise run the theoldman:oldman-verifier subagent with the same diff and rules paths and the reviewer\'s full reply.',
-      '3. Fix every confirmed Critical and Important finding, then run the tests again. Mention confirmed Nits in your summary.',
+      '3. Fix every confirmed Critical and Important finding. Mention confirmed Nits in your summary.',
       '4. Fix these docs findings:',
       'OLDMAN-D01 src/a.ts:3 OLDMAN-D01 message.',
+      '5. Run the tests, type check and lint. If one fails with "not found", install the project\'s dependencies with its package manager and run it again. Unless the task adds a dependency, undo any lockfile the install created or changed. If they still cannot run, say so in your reply instead of saying the change works.',
       'Then reply in one or two lines with what this step found or changed. Do not repeat your earlier summary.',
       '',
       'Left after the feedback limit; mention them in your summary:',
@@ -55,9 +56,26 @@ describe('blockReason', () => {
       notes,
     });
     expect(reason.split('\n')[1]).toBe(
-      '1. This change is small, so check it yourself, without subagents: go over the lines you changed for wrong conditions and off-by-one errors, unhandled null or errors, missing await, missing authentication or ownership checks, unvalidated input, queries without a limit, and new behaviour without a test. The diff is at d.patch if you need it. Fix what you find, then run the tests again. Also check whether the API docs need an update for the changed routes.',
+      '1. This change is small, so check it yourself, without subagents: go over the lines you changed for wrong conditions and off-by-one errors, unhandled null or errors, missing await, missing authentication or ownership checks, unvalidated input, queries without a limit, and new behaviour without a test. The diff is at d.patch if you need it. Fix what you find. Also check whether the API docs need an update for the changed routes.',
     );
+    expect(reason.split('\n')[2]).toMatch(/^2\. Run the tests, type check and lint\. /);
     expect(reason).not.toContain('oldman-reviewer');
+  });
+
+  it('asks Claude to install missing dependencies and run the checks after a code review', () => {
+    const steps = blockReason({ diffPath: 'd.patch', fixes: [], capped: [], notes: [] }).split(
+      '\n',
+    );
+    expect(steps[4]).toMatch(/^4\. Run the tests, type check and lint\. /);
+    expect(steps[4]).toContain(
+      'If one fails with "not found", install the project\'s dependencies',
+    );
+    expect(steps[4]).toContain('If they still cannot run, say so in your reply');
+  });
+
+  it('does not ask for the checks when only docs findings are left', () => {
+    const reason = blockReason({ fixes: [finding('OLDMAN-D01', 'fix')], capped: [], notes: [] });
+    expect(reason).not.toContain('Run the tests');
   });
 
   it('asks the reviewer about API docs when D02 fired, and works without a review', () => {

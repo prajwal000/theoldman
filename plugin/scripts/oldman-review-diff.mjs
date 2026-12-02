@@ -67,6 +67,21 @@ function branchBase(cwd) {
   }
   return void 0;
 }
+var MAX_COMMITS = 50;
+function commitMessages(cwd, base) {
+  if (!COMMIT_HASH.test(base)) return "";
+  try {
+    return runGit(cwd, [
+      "log",
+      "--reverse",
+      `--max-count=${String(MAX_COMMITS)}`,
+      "--format=commit %h%n%n%B",
+      `${base}..HEAD`
+    ]);
+  } catch {
+    return "";
+  }
+}
 
 // src/lib/added-lines.ts
 function splitLines(text) {
@@ -368,7 +383,13 @@ runHook(() => {
   const skills = reviewSkills(changed, sessionCategories(projectDir, sessionId));
   const pluginRoot = fileURLToPath(new URL("..", import.meta.url));
   const rules = writeReviewRules(pluginRoot, projectDir, sessionId, skills);
-  const summary = `Diff of ${String(files)} changed file(s) against ${against} written to ${path}`;
-  return say(rules === void 0 ? summary : `${summary}
-Topic rules for this change: ${rules}`);
+  const messages = base === void 0 ? "" : commitMessages(projectDir, base.commit);
+  const commits = messages.trim() === "" ? void 0 : writeSessionFile(projectDir, sessionId, "commits.txt", messages);
+  return say(
+    [
+      `Diff of ${String(files)} changed file(s) against ${against} written to ${path}`,
+      ...rules === void 0 ? [] : [`Topic rules for this change: ${rules}`],
+      ...commits === void 0 ? [] : [`Commit messages of this branch: ${commits}`]
+    ].join("\n")
+  );
 });

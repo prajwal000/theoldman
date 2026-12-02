@@ -14,6 +14,7 @@ The theoldman hooks give Claude the bullet lines under these headings: `core` at
 - Every route checks authentication and ownership. Parameterised queries only. Escape output.
 - Migrations are backward compatible. Paginate queries, no queries in loops, and use a transaction for multi-step writes.
 - New behaviour gets a test; a bug fix gets a test that fails without the fix. Never weaken, skip or delete a test to make it pass.
+- Before you finish, run the tests, type check and lint; install missing dependencies, undoing unneeded lockfile changes. If they cannot run, say so.
 - Keep README, `.env.example`, ADRs and CHANGELOG true when behaviour changes.
 - One logical change per commit, in Conventional Commits; the body says why. Never force-push a shared branch.
 - If a wrong guess is expensive, ask one clear question first. If something could break production, say it first.

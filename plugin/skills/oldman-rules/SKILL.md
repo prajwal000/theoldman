@@ -86,6 +86,7 @@ const user = await getActiveUser(id);
 - Test edge cases and failure paths, not only the happy path.
 - Never weaken, skip or delete a test to make it pass. If a test is wrong, say so.
 - Do not mock the unit under test.
+- Before you finish, run the tests, type check and lint. If a tool is not found, install the project's dependencies first; unless the task adds a dependency, undo any lockfile the install created or changed. If they still cannot run, say so; never claim untested code works.
 
 ## 7. Documentation
 
