@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { claudeArgs, parseResult, PLUGIN_DIR_IN_CONTAINER } from '../src/claude.ts';
+import { claudeArgs, parseResult, PLUGIN_DIR_IN_CONTAINER, usageLimit } from '../src/claude.ts';
 import { RESULT_EVENT, transcript } from './result-event.ts';
 
 describe('claudeArgs', () => {
@@ -120,5 +120,26 @@ describe('parseResult', () => {
     ],
   ])('explains a result it cannot read (%#)', (text, error) => {
     expect(parseResult(text)).toEqual({ error });
+  });
+});
+
+describe('usageLimit', () => {
+  // As Claude Code 2.1.332 wrote it when a subscription's five-hour limit was used up.
+  const rejected = JSON.stringify({
+    type: 'rate_limit_event',
+    rate_limit_info: { status: 'rejected', resetsAt: 1795939800, rateLimitType: 'five_hour' },
+  });
+
+  it('says why the provider refused the run, and when the limit resets', () => {
+    expect(usageLimit(`{"type":"system"}\n${rejected}\n`)).toBe(
+      'the provider refused the run: five_hour usage limit reached, resets at 2026-11-29 08:10 UTC',
+    );
+  });
+
+  it('ignores a limit that still allows the run, and transcripts without one', () => {
+    const allowed = rejected.replace('"rejected"', '"allowed"');
+    expect(usageLimit(`${allowed}\n`)).toBeNull();
+    expect(usageLimit(transcript(RESULT_EVENT))).toBeNull();
+    expect(usageLimit('{"type":"rate_limit_event" not json\n')).toBeNull();
   });
 });

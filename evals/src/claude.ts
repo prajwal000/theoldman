@@ -66,6 +66,33 @@ function count(record: Record<string, unknown>, key: string, label: string): num
   return value;
 }
 
+/**
+ * Why the provider refused the run, when the transcript has a `rate_limit_event` whose status is
+ * `rejected`, such as a subscription's five-hour usage limit; otherwise null. Claude Code then only
+ * exits with 1, so without this a refused run looks like a crash.
+ */
+export function usageLimit(transcript: string): string | null {
+  for (const line of transcript.split('\n')) {
+    if (!line.includes('"rate_limit_event"')) continue;
+    let event: unknown;
+    try {
+      event = JSON.parse(line);
+    } catch {
+      continue;
+    }
+    if (!isRecord(event) || event.type !== 'rate_limit_event') continue;
+    const info = event.rate_limit_info;
+    if (!isRecord(info) || info.status !== 'rejected') continue;
+    const kind = typeof info.rateLimitType === 'string' ? `${info.rateLimitType} ` : '';
+    const resets =
+      typeof info.resetsAt === 'number'
+        ? `, resets at ${new Date(info.resetsAt * 1000).toISOString().slice(0, 16).replace('T', ' ')} UTC`
+        : '';
+    return `the provider refused the run: ${kind}usage limit reached${resets}`;
+  }
+  return null;
+}
+
 /** Parses the result events of a stream-json transcript, or explains why it cannot. */
 export function parseResult(transcript: string): RunResult | { readonly error: string } {
   const events = resultEvents(transcript);

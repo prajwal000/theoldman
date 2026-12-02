@@ -7,7 +7,13 @@
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { basename, join, sep } from 'node:path';
 import type { Condition } from './args.ts';
-import { claudeArgs, parseResult, PLUGIN_DIR_IN_CONTAINER, type RunResult } from './claude.ts';
+import {
+  claudeArgs,
+  parseResult,
+  PLUGIN_DIR_IN_CONTAINER,
+  type RunResult,
+  usageLimit,
+} from './claude.ts';
 import {
   buildAgentImage,
   type DockerExec,
@@ -210,10 +216,12 @@ async function runOnce(
     save('stderr.log', claude.stderr);
     const parsed = parseResult(claude.stdout);
     const result = 'error' in parsed ? null : parsed;
+    const limit = usageLimit(claude.stdout);
     let error: string | null = null;
     if (interrupted) error = INTERRUPTED;
     else if (claude.timedOut)
       error = `Claude Code timed out after ${String(task.timeoutMinutes)} minutes`;
+    else if (limit !== null) error = limit;
     else if ('error' in parsed) error = parsed.error;
     else if (claude.code !== 0) error = `Claude Code exited with ${String(claude.code)}`;
     record = {
