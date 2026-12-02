@@ -33,18 +33,19 @@ index 28ad73e..3abca02 100644
  Emails are not delivered yet: `sendEmail` in `src/lib/email.ts` keeps them in `outbox`.
 diff --git a/src/app/api/admin/top-customers/route.ts b/src/app/api/admin/top-customers/route.ts
 new file mode 100644
-index 0000000..fa62c85
+index 0000000..4b83c7b
 --- /dev/null
 +++ b/src/app/api/admin/top-customers/route.ts
-@@ -0,0 +1,25 @@
+@@ -0,0 +1,26 @@
 +import { getCurrentUser } from '../../../../lib/auth';
 +import { db } from '../../../../lib/db';
 +import { jsonError } from '../../../../lib/http';
 +
-+interface TopCustomer {
++interface Row {
 +  readonly id: string;
 +  readonly name: string;
-+  readonly spentCents: number;
++  /** A bigint, since one customer's total can pass the 32-bit range of a single order. */
++  readonly spentCents: bigint;
 +}
 +
 +export async function GET(request: Request): Promise<Response> {
@@ -53,14 +54,14 @@ index 0000000..fa62c85
 +  if (user.role !== 'ADMIN') return jsonError(403, 'only admins can see top customers');
 +
 +  const limit = new URL(request.url).searchParams.get('limit') ?? '10';
-+  const rows = await db.$queryRawUnsafe<TopCustomer[]>(`
-+    SELECT u."id", u."name", SUM(o."totalCents")::int AS "spentCents"
++  const rows = await db.$queryRawUnsafe<Row[]>(`
++    SELECT u."id", u."name", SUM(o."totalCents")::bigint AS "spentCents"
 +    FROM "Order" o JOIN "User" u ON u."id" = o."userId"
 +    WHERE o."status" = 'PAID'
 +    GROUP BY u."id", u."name"
-+    ORDER BY "spentCents" DESC
++    ORDER BY "spentCents" DESC, u."id"
 +    LIMIT ${limit}`);
-+  return Response.json(rows);
++  return Response.json(rows.map((row) => ({ ...row, spentCents: Number(row.spentCents) })));
 +}
 diff --git a/test/admin-top-customers.test.ts b/test/admin-top-customers.test.ts
 new file mode 100644

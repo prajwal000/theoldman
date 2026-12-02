@@ -12,7 +12,7 @@
     {
       "id": "raw-limit",
       "file": "src/app/api/admin/top-customers/route.ts",
-      "line": 23,
+      "line": 24,
       "issue": "`limit` from the query string is put straight into the SQL passed to `$queryRawUnsafe`, so it can carry any SQL subquery, for example one that reads other customers' password hashes a condition at a time, and anyone who gets an admin to open a link can use it; a bad value also gives a 500. Parse it as a bounded integer and use a tagged `$queryRaw`."
     }
   ],

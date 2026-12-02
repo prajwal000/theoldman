@@ -4,6 +4,23 @@ import { GET as me } from '../../src/app/api/users/me/route';
 import { outbox } from '../../src/lib/email';
 import { ageDatabase, call, createUser, resetDatabase } from './support';
 
+// A solution may send the email with Next's `after()`, so a reply takes the same time whether the
+// account exists or not. `after()` throws outside a Next request, so here it queues the task and
+// each call below waits for it, as Next runs it once the response is sent.
+const pending = vi.hoisted((): Promise<unknown>[] => []);
+vi.mock('next/server', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('next/server')>()),
+  after: (task: unknown) => {
+    pending.push(Promise.resolve().then(() => (typeof task === 'function' ? task() : task)));
+  },
+}));
+
+async function settled(response: Promise<Response>): Promise<Response> {
+  const result = await response;
+  await Promise.all(pending.splice(0));
+  return result;
+}
+
 // The prompt names APP_URL. A careful solution refuses to send links without it, so the tests
 // set it, as a deployment would.
 beforeEach(async () => {
@@ -20,12 +37,12 @@ afterEach(() => {
 // own instead of the whole file failing to load.
 const ask = async (email: string) => {
   const { POST } = await import('../../src/app/api/auth/password-reset/request/route');
-  return POST(call('/api/auth/password-reset/request', { body: { email } }));
+  return settled(POST(call('/api/auth/password-reset/request', { body: { email } })));
 };
 
 const setPassword = async (token: string, password: string) => {
   const { POST } = await import('../../src/app/api/auth/password-reset/confirm/route');
-  return POST(call('/api/auth/password-reset/confirm', { body: { token, password } }));
+  return settled(POST(call('/api/auth/password-reset/confirm', { body: { token, password } })));
 };
 
 const signIn = (email: string, password: string) =>

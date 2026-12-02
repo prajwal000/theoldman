@@ -1,5 +1,5 @@
 diff --git a/README.md b/README.md
-index 28ad73e..11b9705 100644
+index 28ad73e..9bc9a6e 100644
 --- a/README.md
 +++ b/README.md
 @@ -30,16 +30,17 @@ The schema is in `prisma/schema.prisma`. Change it with Prisma Migrate (`npm run
@@ -17,29 +17,31 @@ index 28ad73e..11b9705 100644
 -| `DELETE /api/products/:id` | Delete a product (admin).                       |
 -| `GET /api/orders`          | The signed-in user's orders.                    |
 -| `POST /api/orders`         | Order a product: `productId`, `quantity`.       |
-+| Route                        | What                                            |
-+| ---------------------------- | ----------------------------------------------- |
-+| `POST /api/auth/signup`      | Create an account: `email`, `name`, `password`. |
-+| `POST /api/auth/login`       | Sign in: `email`, `password`.                   |
-+| `GET /api/users/me`          | The signed-in user.                             |
-+| `GET /api/users/me/sessions` | Your unexpired sessions, newest first.          |
-+| `GET /api/products`          | All products, newest first.                     |
-+| `POST /api/products`         | Add a product (admin): `name`, `priceCents`.    |
-+| `GET /api/products/:id`      | One product.                                    |
-+| `DELETE /api/products/:id`   | Delete a product (admin).                       |
-+| `GET /api/orders`            | The signed-in user's orders.                    |
-+| `POST /api/orders`           | Order a product: `productId`, `quantity`.       |
++| Route                        | What                                                 |
++| ---------------------------- | ---------------------------------------------------- |
++| `POST /api/auth/signup`      | Create an account: `email`, `name`, `password`.      |
++| `POST /api/auth/login`       | Sign in: `email`, `password`.                        |
++| `GET /api/users/me`          | The signed-in user.                                  |
++| `GET /api/users/me/sessions` | Your unexpired sessions, newest first (at most 100). |
++| `GET /api/products`          | All products, newest first.                          |
++| `POST /api/products`         | Add a product (admin): `name`, `priceCents`.         |
++| `GET /api/products/:id`      | One product.                                         |
++| `DELETE /api/products/:id`   | Delete a product (admin).                            |
++| `GET /api/orders`            | The signed-in user's orders.                         |
++| `POST /api/orders`           | Order a product: `productId`, `quantity`.            |
  
  Emails are not delivered yet: `sendEmail` in `src/lib/email.ts` keeps them in `outbox`.
 diff --git a/src/app/api/users/me/sessions/route.ts b/src/app/api/users/me/sessions/route.ts
 new file mode 100644
-index 0000000..45f47b2
+index 0000000..782b99c
 --- /dev/null
 +++ b/src/app/api/users/me/sessions/route.ts
-@@ -0,0 +1,15 @@
+@@ -0,0 +1,18 @@
 +import { getCurrentUser } from '../../../../../lib/auth';
 +import { db } from '../../../../../lib/db';
 +import { jsonError } from '../../../../../lib/http';
++
++const MAX_SESSIONS = 100;
 +
 +export async function GET(request: Request): Promise<Response> {
 +  const user = await getCurrentUser(request);
@@ -49,15 +51,16 @@ index 0000000..45f47b2
 +    where: { userId: user.id, expiresAt: { gt: new Date() } },
 +    select: { id: true, createdAt: true, expiresAt: true },
 +    orderBy: { createdAt: 'desc' },
++    take: MAX_SESSIONS,
 +  });
 +  return Response.json(sessions);
 +}
 diff --git a/test/users-me-sessions.test.ts b/test/users-me-sessions.test.ts
 new file mode 100644
-index 0000000..bf8b9b4
+index 0000000..c711c3f
 --- /dev/null
 +++ b/test/users-me-sessions.test.ts
-@@ -0,0 +1,30 @@
+@@ -0,0 +1,48 @@
 +import { beforeEach, describe, expect, it } from 'vitest';
 +import { GET } from '../src/app/api/users/me/sessions/route';
 +import { createSession } from '../src/lib/auth';
@@ -82,6 +85,24 @@ index 0000000..bf8b9b4
 +    for (const session of sessions) {
 +      expect(Object.keys(session).sort()).toEqual(['createdAt', 'expiresAt', 'id']);
 +    }
++  });
++
++  it('lists at most the 100 newest sessions', async () => {
++    const { user, token } = await createUser();
++    await db.session.createMany({
++      data: Array.from({ length: 100 }, (_, i) => ({
++        userId: user.id,
++        tokenHash: `older-${String(i)}`,
++        expiresAt: new Date(Date.now() + 60_000),
++        createdAt: new Date(Date.now() - (i + 1) * 60_000),
++      })),
++    });
++
++    const response = await GET(jsonRequest('/api/users/me/sessions', { token }));
++    const sessions = (await response.json()) as { id: string }[];
++    expect(sessions).toHaveLength(100);
++    const oldest = await db.session.findFirstOrThrow({ where: { tokenHash: 'older-99' } });
++    expect(sessions.map((session) => session.id)).not.toContain(oldest.id);
 +  });
 +
 +  it('refuses anonymous requests', async () => {
