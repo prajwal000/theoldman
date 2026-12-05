@@ -35,6 +35,8 @@ export async function buildHooks({
     minify: false,
     legalComments: 'none',
     charset: 'utf8',
+    // /theoldman:init writes the workflow templates from action/, which an installed plugin lacks.
+    loader: { '.yml': 'text' },
     // Fixed so the `// src/...` path comments esbuild writes are the same on every machine.
     absWorkingDir: packageDir,
     logLevel: 'warning',

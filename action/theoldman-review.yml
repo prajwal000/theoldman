@@ -1,0 +1,93 @@
+# theoldman pull request review, with the Anthropic API.
+# Copy to .github/workflows/theoldman-review.yml and add an ANTHROPIC_API_KEY repository secret.
+# Setup and the hardening this file keeps: https://github.com/prajwal000/theoldman/tree/main/action
+name: theoldman review
+
+on:
+  pull_request:
+    types: [opened, synchronize, ready_for_review, reopened]
+
+permissions: {}
+
+concurrency:
+  group: theoldman-review-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  review:
+    name: theoldman review
+    # Forks and drafts are skipped. The action skips forks too, but this saves the runner.
+    if: github.event.pull_request.draft == false && github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    permissions:
+      contents: read # to read the code and the commit messages
+      pull-requests: write # to post the review comments
+    steps:
+      # theoldman's rules, subagents and review prompt, pinned to a commit. Change the SHA to upgrade.
+      - name: Check out theoldman
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: prajwal000/theoldman
+          ref: b047f2dd2042f7b8233670eb1bfc593fc3ff2fc8
+          path: .theoldman-ci
+          persist-credentials: false
+
+      # Out of the workspace, so the pull request's files can never mix with it.
+      - name: Move theoldman out of the workspace
+        run: mv .theoldman-ci "$RUNNER_TEMP/theoldman"
+
+      # The merge commit and its parents: the first parent is the base it was built on.
+      - name: Check out the pull request
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 2
+          persist-credentials: false
+
+      # theoldman's hooks need Node 22 or later.
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: 22
+
+      # The review reads these files. Event values reach this step only through env.
+      - name: Prepare the review inputs
+        env:
+          PR_NUMBER: ${{ github.event.pull_request.number }}
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          out="$RUNNER_TEMP/theoldman-pr"
+          mkdir -p "$out"
+          printf '%s\n' "$PR_NUMBER" > "$out/number.txt"
+          git diff HEAD^1 HEAD > "$out/diff.patch"
+          gh api "repos/$GITHUB_REPOSITORY/pulls/$PR_NUMBER/commits?per_page=100" \
+            --jq '.[] | "commit \(.sha)\n\(.commit.message)\n"' > "$out/commits.txt"
+          # Project config comes from the base branch, never from the pull request.
+          for file in .theoldman.json REVIEW.md; do
+            rm -f -- "$file"
+            if git cat-file -e "HEAD^1:$file" 2>/dev/null; then
+              git show "HEAD^1:$file" > "$file"
+            fi
+          done
+
+      - name: Review
+        uses: anthropics/claude-code-action@55f40d5a5f8e26ab89392273c9ba4aa91db07a19 # v1.0.295
+        # The review only comments. A failed run never fails the check.
+        continue-on-error: true
+        with:
+          anthropic_api_key: ${{ secrets.ANTHROPIC_API_KEY }}
+          # The job's own token, limited to the permissions above.
+          github_token: ${{ secrets.GITHUB_TOKEN }}
+          prompt: |
+            Review this pull request as your instructions describe.
+            The review inputs are in ${{ runner.temp }}/theoldman-pr.
+            theoldman's plugin is in ${{ runner.temp }}/theoldman/plugin.
+          # dontAsk denies every tool call that --allowedTools does not list.
+          claude_args: |
+            --model sonnet
+            --permission-mode dontAsk
+            --plugin-dir ${{ runner.temp }}/theoldman/plugin
+            --append-system-prompt-file ${{ runner.temp }}/theoldman/action/prompts/review.md
+            --add-dir ${{ runner.temp }}/theoldman
+            --add-dir ${{ runner.temp }}/theoldman-pr
+            --allowedTools "Agent,Read,Grep,Glob,Bash(gh pr comment:*),mcp__github_inline_comment__create_inline_comment"

@@ -224,3 +224,51 @@ describe('oldman-init.mjs', { timeout: 30_000 }, () => {
     );
   });
 });
+
+describe('oldman-init.mjs --workflow', { timeout: 30_000 }, () => {
+  const workflow = join('.github', 'workflows', 'theoldman-review.yml');
+  const template = (name: string): string =>
+    readFileSync(new URL(`../../../../action/${name}`, import.meta.url), 'utf8');
+
+  it('writes the matching template, creating the folders, and never overwrites it', () => {
+    const anthropic = newDir();
+    expect(run('oldman-init.mjs', ['--workflow', 'anthropic', anthropic])).toEqual({
+      status: 0,
+      stdout:
+        'Wrote .github/workflows/theoldman-review.yml. Add an ANTHROPIC_API_KEY repository secret, then commit the file.\n',
+      stderr: '',
+    });
+    expect(readFileSync(join(anthropic, workflow), 'utf8')).toBe(template('theoldman-review.yml'));
+    expect(run('oldman-init.mjs', ['--workflow', 'bedrock', anthropic]).stdout).toBe(
+      'Kept the existing .github/workflows/theoldman-review.yml.\n',
+    );
+    expect(readFileSync(join(anthropic, workflow), 'utf8')).toBe(template('theoldman-review.yml'));
+
+    const bedrock = newDir({ '.github/workflows/ci.yml': 'name: CI\n' });
+    expect(run('oldman-init.mjs', ['--workflow', 'bedrock'], bedrock).stdout).toMatch(
+      /^Wrote \.github\/workflows\/theoldman-review\.yml\. Add an AWS_ROLE_TO_ASSUME/,
+    );
+    expect(readFileSync(join(bedrock, workflow), 'utf8')).toBe(
+      template('theoldman-review-bedrock.yml'),
+    );
+    expect(existsSync(join(bedrock, '.theoldman.json'))).toBe(false);
+  });
+
+  it('does not write through a .github that is not a folder', () => {
+    const dir = newDir({ '.github': 'not a folder' });
+    expect(run('oldman-init.mjs', ['--workflow', 'anthropic', dir]).stdout).toBe(
+      'Did not write .github/workflows/theoldman-review.yml: .github is not a regular folder.\n',
+    );
+    expect(readFileSync(join(dir, '.github'), 'utf8')).toBe('not a folder');
+  });
+
+  it('rejects an unknown provider without writing anything', () => {
+    const dir = newDir();
+    expect(run('oldman-init.mjs', ['--workflow', 'vertex', dir])).toEqual({
+      status: 1,
+      stdout: '',
+      stderr: 'theoldman: usage: oldman-init.mjs --workflow anthropic|bedrock [project dir]\n',
+    });
+    expect(existsSync(join(dir, '.github'))).toBe(false);
+  });
+});
