@@ -6,6 +6,7 @@ export default defineConfig(
   globalIgnores([
     'coverage/',
     'site/dist/',
+    'site/.astro/',
     'evals/runs/',
     'plugin/scripts/',
     // Rule fixtures are deliberately bad code, checked by the rule harness, not by lint.

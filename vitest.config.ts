@@ -3,6 +3,7 @@ import { configDefaults, defineConfig } from 'vitest/config';
 
 const hooks = fileURLToPath(new URL('./packages/hooks/', import.meta.url));
 const evals = fileURLToPath(new URL('./evals/', import.meta.url));
+const site = fileURLToPath(new URL('./site/', import.meta.url));
 const PERF_TESTS = 'test/**/*.perf.test.ts';
 
 export default defineConfig({
@@ -21,6 +22,13 @@ export default defineConfig({
         test: {
           name: 'evals',
           root: evals,
+          include: ['test/**/*.test.ts'],
+        },
+      },
+      {
+        test: {
+          name: 'site',
+          root: site,
           include: ['test/**/*.test.ts'],
         },
       },

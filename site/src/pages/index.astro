@@ -1,0 +1,134 @@
+---
+import rulesSkill from '../../../plugin/skills/oldman-rules/SKILL.md?raw';
+import InstallCommands from '../components/InstallCommands.astro';
+import Base from '../layouts/Base.astro';
+import { REPO_URL } from '../lib/install';
+import { parseRuleSections, splitInlineCode } from '../lib/rules';
+
+const RULES_SHOWN = 2;
+const sections = parseRuleSections(rulesSkill);
+const rulesUrl = `${REPO_URL}/blob/main/plugin/skills/oldman-rules/SKILL.md`;
+const actionUrl = `${REPO_URL}/tree/main/action`;
+---
+
+<Base
+  title="theoldman: senior-developer rules, guards and reviews for Claude Code"
+  description="A Claude Code plugin that makes Claude build and review code like a strict senior developer."
+>
+  <header class="bar">
+    <a class="name" href="/">
+      theoldman
+    </a>
+    <a href={REPO_URL}>GitHub</a>
+  </header>
+
+  <main>
+    <section class="hero" aria-labelledby="hero-title">
+      <h1 id="hero-title">Every line reviewed before it ships.</h1>
+      <p class="lead">
+        theoldman is a Claude Code plugin. It makes Claude write, check and review code like a
+        strict senior developer.
+      </p>
+      <InstallCommands />
+      <p class="note">
+        Type both in Claude Code, then run <code>/theoldman:init</code> in your project. Requires
+        Claude Code 2.1.332 or later and Node 22.13 or later.
+      </p>
+    </section>
+
+    <section aria-labelledby="what-title">
+      <h2 id="what-title">What it does</h2>
+      <div class="cards">
+        <article>
+          <h3>Builder</h3>
+          <p>
+            Claude writes code that follows senior-developer rules: no filler comments, strict
+            types, tests, docs kept in sync.
+          </p>
+        </article>
+        <article>
+          <h3>Guard</h3>
+          <p>
+            Risky actions are blocked before they run: secrets in files, edits to <code>.env</code>,
+            force-push to <code>main</code>, destructive database commands.
+          </p>
+        </article>
+        <article>
+          <h3>Reviewer</h3>
+          <p>
+            Before Claude says "done", the change is reviewed and only confirmed issues are sent
+            back to fix. The same review runs on pull requests in CI.
+          </p>
+        </article>
+      </div>
+    </section>
+
+    <section aria-labelledby="rules-title">
+      <h2 id="rules-title">Rules</h2>
+      <p>
+        Claude follows these when it writes code, and the reviewer checks changes against them. Here
+        are the first {RULES_SHOWN} of each group; topic rules for security, databases, tests, docs
+        and git load when a task needs them.
+      </p>
+      <div class="cards rules">
+        {sections.map((section) => (
+          <article>
+            <h3>{section.title}</h3>
+            <ul>
+              {section.rules.slice(0, RULES_SHOWN).map((rule) => (
+                <li>
+                  {splitInlineCode(rule).map((part) =>
+                    part.code ? <code>{part.text}</code> : part.text,
+                  )}
+                </li>
+              ))}
+            </ul>
+          </article>
+        ))}
+      </div>
+      <p>
+        <a href={rulesUrl}>Read all the rules</a>
+      </p>
+    </section>
+
+    <section aria-labelledby="security-title">
+      <h2 id="security-title">Security</h2>
+      <ul class="points">
+        <li>
+          Nothing leaves your machine. The hook scripts use only Node built-ins, have no
+          dependencies and make no network calls. A test scans the bundled scripts and fails on
+          network modules or on running any program other than <code>git</code>.
+        </li>
+        <li>
+          The guard blocks risky actions before they run: force-push or deleting <code>main</code>,
+          <code>--no-verify</code>, <code>rm -rf</code> outside the project, destructive commands
+          against a database that is not local, writing <code>.env</code> or private key files, and
+          secrets in files or commands. A secret is reported by rule, file and line, never repeated.
+        </li>
+        <li>
+          Claude cannot pause theoldman or edit its settings, or Claude Code's. Only you can, with
+          <code>/theoldman:off</code> or by editing the files yourself.
+        </li>
+        <li>If theoldman itself fails, it never blocks your work.</li>
+        <li>
+          The guard catches honest mistakes, not deliberate evasion. Claude Code's{' '}
+          <a href="https://code.claude.com/docs/en/permissions">permission settings</a> and{' '}
+          <a href="https://code.claude.com/docs/en/sandboxing">sandbox</a> are the security
+          boundary; the guard is a safety net on top of them.
+        </li>
+        <li>
+          The <a href={actionUrl}>pull request review</a> runs on <code>pull_request</code> only,
+          skips forks, gives Claude no shell and pins every action to a commit.
+        </li>
+        <li>
+          This site sets no cookies and loads no analytics, fonts or scripts from other sites.
+        </li>
+      </ul>
+    </section>
+  </main>
+
+  <footer class="bar">
+    <span>MIT license</span>
+    <a href={REPO_URL}>Source on GitHub</a>
+  </footer>
+</Base>

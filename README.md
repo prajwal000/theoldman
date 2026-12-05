@@ -91,13 +91,16 @@ To limit what Claude can do at all, use Claude Code's [permission settings](http
 
 ## Development
 
-Requires Node 22.13+ and pnpm.
+Requires Node 22.23.4+ and pnpm. The site's Astro needs that version; the plugin itself runs on Node 22.13+.
 
 ```text
 pnpm install
-pnpm check    # lint, typecheck, tests, and a check that plugin/scripts is up to date
-pnpm build    # bundles packages/hooks into plugin/scripts
+pnpm check                  # lint, typecheck, tests (including a site build), and a check that plugin/scripts is up to date
+pnpm build                  # bundles packages/hooks into plugin/scripts
+pnpm --filter site dev      # the theoldman.dev site, at http://localhost:4321
 ```
+
+The site in `site/` is static Astro. Its rules summary is built from `plugin/skills/oldman-rules/SKILL.md`, so it changes with the rules.
 
 `examples/next-prisma-starter` is a small Next.js and Prisma app for trying theoldman end to end; its `SMOKE.md` has the prompts.
 

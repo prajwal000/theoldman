@@ -6,3 +6,4 @@ evals/runs/
 evals/results/*-unpublished.json
 .theoldman/state/
 site/dist/
+site/.astro/
