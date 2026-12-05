@@ -93,6 +93,28 @@ export function branchBase(
   return undefined;
 }
 
+const MAX_COMMITS = 50;
+
+/**
+ * The messages of the commits from `base` (exclusive) to HEAD, oldest first, each after a
+ * `commit <hash>` line; empty when there are none or git fails.
+ */
+export function commitMessages(cwd: string, base: string): string {
+  if (!COMMIT_HASH.test(base)) return '';
+  try {
+    return runGit(cwd, [
+      'log',
+      '--reverse',
+      `--max-count=${String(MAX_COMMITS)}`,
+      '--format=commit %h%n%n%B',
+      `${base}..HEAD`,
+    ]);
+  } catch {
+    // No commits after base, or git could not run: there are no messages to review.
+    return '';
+  }
+}
+
 /**
  * The file's committed content at HEAD, or undefined when it has none: outside a repo, no
  * commits yet, untracked or only staged, or git is unavailable.

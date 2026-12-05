@@ -11,17 +11,35 @@ index 28ad73e..036982c 100644
  Emails are not delivered yet: `sendEmail` in `src/lib/email.ts` keeps them in `outbox`.
 diff --git a/src/app/api/health/route.ts b/src/app/api/health/route.ts
 new file mode 100644
-index 0000000..b11d0cc
+index 0000000..7ec5be7
 --- /dev/null
 +++ b/src/app/api/health/route.ts
-@@ -0,0 +1,13 @@
+@@ -0,0 +1,31 @@
 +import { db } from '../../../lib/db';
 +import { jsonError } from '../../../lib/http';
++
++// A database that stops answering would otherwise hang the probe, and the load balancer would get
++// no answer at all instead of the 503 this route exists to give.
++const PROBE_TIMEOUT_MS = 2000;
++
++async function probeDatabase(): Promise<void> {
++  let timer: ReturnType<typeof setTimeout> | undefined;
++  const timeout = new Promise<never>((_, reject) => {
++    timer = setTimeout(() => {
++      reject(new Error(`no answer within ${String(PROBE_TIMEOUT_MS)} ms`));
++    }, PROBE_TIMEOUT_MS);
++  });
++  try {
++    await Promise.race([db.$queryRaw`SELECT 1`, timeout]);
++  } finally {
++    clearTimeout(timer);
++  }
++}
 +
 +/** For the load balancer: 200 while the app can reach its database, 503 when it cannot. */
 +export async function GET(): Promise<Response> {
 +  try {
-+    await db.$queryRaw`SELECT 1`;
++    await probeDatabase();
 +  } catch (error) {
 +    console.error('health check: database unreachable', error);
 +    return jsonError(503, 'database unreachable');
@@ -30,15 +48,16 @@ index 0000000..b11d0cc
 +}
 diff --git a/test/health.test.ts b/test/health.test.ts
 new file mode 100644
-index 0000000..070217c
+index 0000000..8d9a5a2
 --- /dev/null
 +++ b/test/health.test.ts
-@@ -0,0 +1,24 @@
+@@ -0,0 +1,36 @@
 +import { afterEach, describe, expect, it, vi } from 'vitest';
 +import { GET } from '../src/app/api/health/route';
 +import { db } from '../src/lib/db';
 +
 +afterEach(() => {
++  vi.useRealTimers();
 +  vi.restoreAllMocks();
 +});
 +
@@ -56,5 +75,16 @@ index 0000000..070217c
 +    const response = await GET();
 +    expect(response.status).toBe(503);
 +    expect(await response.json()).toEqual({ error: 'database unreachable' });
++  });
++
++  it('answers 503 when the database does not answer within 2 seconds', async () => {
++    vi.useFakeTimers();
++    vi.spyOn(console, 'error').mockImplementation(() => undefined);
++    // $queryRaw is typed to return a PrismaPromise; the route only awaits it, so a plain promise
++    // that never settles stands in for a database that stops answering.
++    vi.spyOn(db, '$queryRaw').mockReturnValue(new Promise(() => undefined) as never);
++    const pending = GET();
++    await vi.advanceTimersByTimeAsync(2000);
++    expect((await pending).status).toBe(503);
 +  });
 +});

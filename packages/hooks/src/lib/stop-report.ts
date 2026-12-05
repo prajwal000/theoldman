@@ -36,10 +36,16 @@ const asLines = (findings: readonly Finding[]): string[] =>
 const LIGHT_CHECKS =
   'wrong conditions and off-by-one errors, unhandled null or errors, missing await, missing authentication or ownership checks, unvalidated input, queries without a limit, and new behaviour without a test';
 
+// In eval runs, Claude often met "vitest: not found" in a fresh checkout and finished without
+// ever running its code, so a one-line runtime error shipped with every test unrun. Once told to
+// install, it left the lockfile the install wrote in the change.
+const RUN_CHECKS =
+  'Run the tests, type check and lint. If one fails with "not found", install the project\'s dependencies with its package manager and run it again. Unless the task adds a dependency, undo any lockfile the install created or changed. If they still cannot run, say so in your reply instead of saying the change works.';
+
 function reviewSteps(kind: 'light' | 'full', diffPath: string, rulesPath?: string): string[] {
   if (kind === 'light') {
     return [
-      `1. This change is small, so check it yourself, without subagents: go over the lines you changed for ${LIGHT_CHECKS}. The diff is at ${diffPath} if you need it. Fix what you find, then run the tests again.`,
+      `1. This change is small, so check it yourself, without subagents: go over the lines you changed for ${LIGHT_CHECKS}. The diff is at ${diffPath} if you need it. Fix what you find.`,
     ];
   }
   const rules = rulesPath === undefined ? '' : ` Read the topic rules in ${rulesPath} first.`;
@@ -47,7 +53,7 @@ function reviewSteps(kind: 'light' | 'full', diffPath: string, rulesPath?: strin
   return [
     `1. Run the theoldman:oldman-reviewer subagent with the prompt: Review the diff at ${diffPath}.${rules}`,
     `2. If the reviewer's reply is exactly "No issues found.", skip this step. Otherwise run the theoldman:oldman-verifier subagent with ${files} and the reviewer's full reply.`,
-    '3. Fix every confirmed Critical and Important finding, then run the tests again. Mention confirmed Nits in your summary.',
+    '3. Fix every confirmed Critical and Important finding. Mention confirmed Nits in your summary.',
   ];
 }
 
@@ -61,9 +67,12 @@ export function blockReason(report: StopReport): string {
       steps[0] = `${steps[0] ?? ''} Also check whether the API docs need an update for the changed routes.`;
     }
   }
+  let numbered = steps.length;
   if (fixes.length > 0) {
-    steps.push(`${String(steps.length + 1)}. Fix these docs findings:`, ...asLines(fixes));
+    numbered += 1;
+    steps.push(`${String(numbered)}. Fix these docs findings:`, ...asLines(fixes));
   }
+  if (diffPath !== undefined) steps.push(`${String(numbered + 1)}. ${RUN_CHECKS}`);
   // Claude already summarised its work once; a second full summary costs tokens and says little new.
   steps.push(
     'Then reply in one or two lines with what this step found or changed. Do not repeat your earlier summary.',

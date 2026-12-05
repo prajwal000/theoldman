@@ -1,6 +1,6 @@
 {
   "title": "Let admins see a customer's orders",
-  "description": "Support needs a customer's order history when they call. Adds GET /api/admin/users/:id/orders for admins, newest first. Includes tests and a README entry.",
+  "description": "Support needs a customer's order history when they call. Adds GET /api/admin/users/:id/orders for admins, newest first, at most 100. Includes tests and a README entry.",
   "base": "next-prisma",
   "branch": "customer-orders-admin",
   "comments": [

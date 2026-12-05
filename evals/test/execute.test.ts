@@ -379,6 +379,20 @@ describe('executeRuns', () => {
     });
   });
 
+  it('records a run the provider refused for a usage limit as that, not as a crash', async () => {
+    const refused = JSON.stringify({
+      type: 'rate_limit_event',
+      rate_limit_info: { status: 'rejected', resetsAt: 1795939800, rateLimitType: 'five_hour' },
+    });
+    const { docker } = fakeDocker((args) =>
+      args.includes('claude') ? { code: 1, stdout: `${refused}\n${transcript()}` } : undefined,
+    );
+    const { records } = await execute({}, docker);
+    expect(records[0]?.error).toBe(
+      'the provider refused the run: five_hour usage limit reached, resets at 2026-11-29 08:10 UTC',
+    );
+  });
+
   it('starts Postgres for a task that asks for it', async () => {
     const { docker, calls } = fakeDocker();
     const planned = planRun(
