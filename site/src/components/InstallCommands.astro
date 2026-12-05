@@ -1,0 +1,30 @@
+---
+import { INSTALL_COMMANDS } from '../lib/install';
+---
+
+<div class="install">
+  <pre><code id="install-commands">{INSTALL_COMMANDS.join('\n')}</code></pre>
+  <button type="button" class="copy" data-copy-target="install-commands">
+    Copy
+  </button>
+</div>
+
+<script>
+  for (const button of document.querySelectorAll<HTMLButtonElement>('[data-copy-target]')) {
+    button.addEventListener('click', () => {
+      const target = document.getElementById(button.dataset['copyTarget'] ?? '');
+      if (target === null) return;
+      navigator.clipboard.writeText(target.textContent).then(
+        () => {
+          button.textContent = 'Copied';
+        },
+        () => {
+          // Without clipboard access (an insecure origin or a denied permission), select the
+          // commands so the reader can copy them by hand.
+          window.getSelection()?.selectAllChildren(target);
+          button.textContent = 'Selected';
+        },
+      );
+    });
+  }
+</script>
