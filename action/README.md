@@ -74,9 +74,9 @@ To narrow it further, list the inference profile and model ARNs you use instead 
 On each pull request that is opened, updated, reopened or marked ready:
 
 1. It checks out theoldman at the commit the workflow pins, outside the workspace.
-2. It checks out the pull request, writes its diff, commit messages and number to files, and replaces `.theoldman.json` and `REVIEW.md` with the base branch's versions.
-3. Claude runs theoldman's reviewer and verifier subagents on the diff, with the topic rules that fit the change.
-4. It posts an inline comment for each confirmed Critical or Important finding, and one summary comment.
+2. It checks out the pull request, writes its diff and commit messages to files, and replaces `.theoldman.json` and `REVIEW.md` with the base branch's versions.
+3. Claude runs theoldman's reviewer and verifier subagents on the diff, with the topic rules that fit the change, and posts an inline comment for each confirmed Critical or Important finding.
+4. Claude returns a summary, and the next step posts it as one comment.
 
 The check never fails because of the review. A failed run shows in the job log only.
 
@@ -85,8 +85,8 @@ The check never fails because of the review. A failed run shows in the job log o
 - Triggers on `pull_request` only, never `pull_request_target` or comments. Drafts and pull requests from forks are skipped.
 - The job gets `contents: read` and `pull-requests: write` only. The Bedrock template adds `id-token: write`, for the OIDC token alone.
 - It uses the job's own `GITHUB_TOKEN`, limited to those permissions, not the Claude GitHub App.
-- No `${{ github.event.* }}` value goes into a `run:` line or the prompt. The pull request number reaches the shell through `env`, and Claude reads the pull request from files.
-- Claude runs with `--permission-mode dontAsk` and can use only `Read`, `Grep`, `Glob`, subagents, `gh pr comment` and the inline comment tool. It cannot edit files or run other commands.
+- No `${{ github.event.* }}` value goes into a `run:` line or the prompt. The pull request number reaches the shell through `env`, and Claude reads the pull request from files. Claude's summary reaches the shell the same way, through `env` and a file.
+- Claude has no shell. `--tools` leaves it only `Read`, `Grep`, `Glob` and subagents, plus the inline comment tool, and `--permission-mode dontAsk` denies any other call. It can read only the checkout and theoldman's folders, not the rest of the runner, so not the job's environment. A pull request cannot make it run a command, edit a file or reach the network.
 - theoldman's rules come from its `plugin/skills/`, at a pinned commit. Project config (`.theoldman.json`, `REVIEW.md`) comes from the base branch, so a pull request cannot change how it is reviewed. `claude-code-action` also restores `CLAUDE.md` and `.claude/` from the base branch.
 - Every action is pinned to a full commit SHA. Checkouts do not keep credentials.
 
