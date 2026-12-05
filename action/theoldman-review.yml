@@ -29,7 +29,7 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           repository: prajwal000/theoldman
-          ref: b047f2dd2042f7b8233670eb1bfc593fc3ff2fc8
+          ref: c2cceb23dd9c28a5ede76e8a96353ec46ef3429a
           path: .theoldman-ci
           persist-credentials: false
 
