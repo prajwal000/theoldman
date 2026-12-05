@@ -31,13 +31,13 @@ Requires Claude Code 2.1.332 or later and Node 22.13+.
 
 ## Commands
 
-| Command             | What it does                                                                                                                                                                                                                           |
-| ------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `/theoldman:init`   | Writes `.theoldman.json` with the stack found in `package.json`, and adds a short theoldman section to `CLAUDE.md`. Never overwrites either.                                                                                           |
-| `/theoldman:review` | Reviews the current branch against the default branch, uncommitted work included, with the reviewer and verifier subagents, and reports the confirmed findings. Add "and fix them" to have Claude fix the Critical and Important ones. |
-| `/theoldman:docs`   | Checks the README, `.env.example`, ADRs and CHANGELOG against the code and proposes fixes.                                                                                                                                             |
-| `/theoldman:off`    | Pauses the rules, edit checks and review for this project. The guards stay on.                                                                                                                                                         |
-| `/theoldman:on`     | Turns them back on.                                                                                                                                                                                                                    |
+| Command             | What it does                                                                                                                                                                                                                               |
+| ------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `/theoldman:init`   | Writes `.theoldman.json` with the stack found in `package.json`, and adds a short theoldman section to `CLAUDE.md`. Then offers to add the pull request review workflow, for the Anthropic API or Amazon Bedrock. Never overwrites a file. |
+| `/theoldman:review` | Reviews the current branch against the default branch, uncommitted work included, with the reviewer and verifier subagents, and reports the confirmed findings. Add "and fix them" to have Claude fix the Critical and Important ones.     |
+| `/theoldman:docs`   | Checks the README, `.env.example`, ADRs and CHANGELOG against the code and proposes fixes.                                                                                                                                                 |
+| `/theoldman:off`    | Pauses the rules, edit checks and review for this project. The guards stay on.                                                                                                                                                             |
+| `/theoldman:on`     | Turns them back on.                                                                                                                                                                                                                        |
 
 `init`, `off` and `on` only run when you type them: Claude cannot start them, and the guard blocks it from pausing or resuming theoldman any other way (OLDMAN-G08). The first time you run a command that starts a script, Claude Code asks you to allow it.
 
@@ -64,6 +64,10 @@ When Claude stops after changing code, theoldman writes the session's diff to `.
 Both subagents can only read files, and they get only the topic rules (security, database, testing, docs) that fit the changed files and your prompts. The same step checks the diff for variables missing from `.env.example`, and notes route, dependency and setup changes that have no matching docs.
 
 Only this session's changes count, including edits made through Bash; uncommitted work from before the session, `.theoldman.json` and paths in `ignorePaths` are left out. theoldman asks at most `maxFeedbackRounds` times per session and never twice for the same diff. Set `"review": { "onStop": false }` or `"level": "quick"` in `.theoldman.json` to turn the review off. Claude Code shows each review request as a "stop hook problem" notification; that is its label for a Stop hook asking Claude to continue, not an error.
+
+## Pull request review in CI
+
+theoldman can also review every pull request in GitHub Actions, with the same reviewer and verifier subagents. It posts an inline comment for each confirmed Critical or Important finding and one summary comment, and never fails the check. It works with the Anthropic API or with Amazon Bedrock through GitHub OIDC. `/theoldman:init` offers to add the workflow; setup, the AWS policies and the hardening it keeps are in [`action/README.md`](action/README.md).
 
 ## Settings stay yours
 
