@@ -66,21 +66,41 @@ describe.each(WORKFLOWS)('%s', (path) => {
         line,
       ).toBe(true);
     }
-    expect(text).not.toMatch(/\$\{\{\s*(?:github\.head_ref|inputs\.|steps\.)/);
+    expect(text).not.toMatch(/\$\{\{\s*(?:github\.head_ref|inputs\.)/);
+    // Claude's own output is the one step output used, and only as an env value.
+    const stepOutputs = lines.filter((line) => /\$\{\{\s*steps\./.test(line));
+    expect(stepOutputs).toEqual([
+      '          OUTPUT: ${{ steps.review.outputs.structured_output }}',
+    ]);
   });
 
-  it('checks out without keeping credentials, and keeps tool calls to an allow-list', () => {
+  it('checks out without keeping credentials, and gives Claude no shell', () => {
     expect(text.match(/actions\/checkout@/g)?.length).toBe(
       text.match(/persist-credentials: false/g)?.length,
     );
     expect(text).toContain('--permission-mode dontAsk');
+    expect(text).toContain('--tools "Read,Grep,Glob,Agent"');
     expect(text).toContain(
-      '--allowedTools "Agent,Read,Grep,Glob,Bash(gh pr comment:*),mcp__github_inline_comment__create_inline_comment"',
+      '--allowedTools "Agent,mcp__github_inline_comment__create_inline_comment"',
     );
-    expect(text).toContain('continue-on-error: true');
+    expect(text).not.toMatch(/Bash\(|PowerShell\(/);
+    expect(text).toContain("CLAUDE_CODE_DISABLE_BACKGROUND_TASKS: '1'");
+    expect(text).toContain("ENABLE_TOOL_SEARCH: 'false'");
+    expect(text.match(/continue-on-error: true/g)).toHaveLength(2);
     expect(text).toContain('github_token: ${{ secrets.GITHUB_TOKEN }}');
     expect(text).not.toMatch(
       /show_full_output|display_report|allowed_bots|allowed_non_write_users/,
+    );
+  });
+
+  it("posts Claude's summary from a file, never from the script text", () => {
+    expect(text).toContain('--json-schema \'{"type":"object","properties":{"summary"');
+    expect(text).toContain("if: steps.review.outputs.structured_output != ''");
+    expect(text).toContain(
+      `printf '%s' "$OUTPUT" | jq -r '.summary' > "$RUNNER_TEMP/theoldman-summary.md"`,
+    );
+    expect(text).toContain(
+      'gh pr comment "$PR_NUMBER" --body-file "$RUNNER_TEMP/theoldman-summary.md"',
     );
   });
 
