@@ -1,0 +1,80 @@
+<script>
+  // motion/mini animates with the browser's own animation engine, a quarter of the size of the
+  // full build. inView and scroll come from the full package; the bundler keeps only those.
+  import { inView, scroll } from 'motion';
+  import { animate } from 'motion/mini';
+
+  const header = document.querySelector('[data-header]');
+  function markScrolled(): void {
+    header?.classList.toggle('scrolled', window.scrollY > 8);
+  }
+  markScrolled();
+  window.addEventListener('scroll', markScrolled, { passive: true });
+
+  const EASE = [0.2, 0.7, 0.2, 1] as const;
+  const RISE = { opacity: [0, 1], transform: ['translateY(24px)', 'none'] };
+  const below = (element: Element): boolean =>
+    element.getBoundingClientRect().top > window.innerHeight;
+
+  function reveal(element: HTMLElement): void {
+    element.classList.add('visible');
+    const parts = element.hasAttribute('data-stagger')
+      ? [...element.children].filter((child) => child instanceof HTMLElement)
+      : [element];
+    for (const part of parts) part.style.opacity = '0';
+    element.classList.remove('pending');
+    parts.forEach((part, index) => {
+      animate(part, RISE, { duration: 0.6, ease: EASE, delay: index * 0.08 }).then(
+        () => {
+          part.style.opacity = '';
+        },
+        () => {
+          part.style.opacity = '';
+        },
+      );
+    });
+  }
+
+  function countUp(element: HTMLElement): void {
+    const target = Number(element.textContent);
+    if (!Number.isInteger(target) || target <= 0 || !below(element)) return;
+    element.textContent = '0';
+    inView(element, () => {
+      const start = performance.now();
+      const step = (now: number): void => {
+        const progress = Math.min((now - start) / 1200, 1);
+        element.textContent = String(Math.round(target * (1 - (1 - progress) ** 3)));
+        if (progress < 1) requestAnimationFrame(step);
+      };
+      requestAnimationFrame(step);
+    });
+  }
+
+  // Elements on screen at load show at once. Only those further down are hidden (pending) until
+  // they scroll into view, so if this script never runs, nothing stays hidden.
+  if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    for (const element of document.querySelectorAll<HTMLElement>('[data-reveal]')) {
+      if (!below(element)) {
+        element.classList.add('visible');
+        continue;
+      }
+      element.classList.add('pending');
+      inView(element, () => {
+        reveal(element);
+      });
+    }
+
+    for (const element of document.querySelectorAll<HTMLElement>('[data-count]')) {
+      countUp(element);
+    }
+
+    const flow = document.querySelector('[data-flow]');
+    const progress = flow?.querySelector('.flow-progress');
+    if (flow && progress) {
+      scroll(animate(progress, { transform: ['scaleY(0)', 'scaleY(1)'] }, { ease: 'linear' }), {
+        target: flow,
+        offset: ['start 70%', 'end 55%'],
+      });
+    }
+  }
+</script>

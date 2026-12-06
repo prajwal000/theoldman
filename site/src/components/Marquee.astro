@@ -1,0 +1,40 @@
+---
+import { splitInlineCode } from '../lib/rules';
+
+// Each item is something a rule, check or guard in the plugin targets.
+const CAUGHT = [
+  '`any` types',
+  'leftover `console.log`',
+  'change-note comments',
+  'commented-out code',
+  'TODO without an issue',
+  'empty `catch`',
+  'secrets in files',
+  'writes to `.env`',
+  'force-push to `main`',
+  '`--no-verify`',
+  '`rm -rf` outside the project',
+  'destructive commands on a remote database',
+  'SQL injection',
+  'missing ownership checks',
+  'calls without a timeout',
+  'list queries without a limit',
+];
+
+const items = CAUGHT.map((item) => splitInlineCode(item));
+---
+
+<section class="marquee" aria-labelledby="caught-title">
+  <p id="caught-title">What theoldman catches</p>
+  <div class="marquee-viewport">
+    <div class="marquee-track">
+      {[false, true].map((copy) => (
+        <ul aria-hidden={copy ? 'true' : undefined}>
+          {items.map((parts) => (
+            <li>{parts.map((part) => (part.code ? <code>{part.text}</code> : part.text))}</li>
+          ))}
+        </ul>
+      ))}
+    </div>
+  </div>
+</section>

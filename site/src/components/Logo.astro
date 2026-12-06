@@ -1,0 +1,27 @@
+---
+import lockupSvg from '../assets/logo-lockup.svg?raw';
+import markSvg from '../assets/logo-mark.svg?raw';
+
+interface Props {
+  variant: 'lockup' | 'mark';
+  class?: string;
+  /** Leave out when the logo sits next to text that already names theoldman. */
+  label?: string;
+}
+
+const { variant, class: className, label } = Astro.props;
+const source = variant === 'lockup' ? lockupSvg : markSvg;
+
+// The brand files draw in ink black and muted grey. Inlined with the current colour and the
+// theme's grey instead, one file serves both themes. Size comes from CSS, so the fixed width and
+// height go too.
+const accessible =
+  label === undefined ? 'aria-hidden="true" focusable="false"' : `role="img" aria-label="${label}"`;
+const svg = source
+  .replace(/\s(?:width|height|role|aria-label)="[^"]*"/g, '')
+  .replace('<svg', `<svg class="logo ${variant} ${className ?? ''}" ${accessible}`)
+  .replaceAll('#0A0A0A', 'currentColor')
+  .replaceAll('fill="#6B6B6B"', 'class="logo-muted"');
+---
+
+<Fragment set:html={svg} />

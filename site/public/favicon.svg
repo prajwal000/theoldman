@@ -1,12 +1,9 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32">
-  <style>
-    rect { fill: #0a0a0a; }
-    text { fill: #ffffff; }
-    @media (prefers-color-scheme: dark) {
-      rect { fill: #ffffff; }
-      text { fill: #0a0a0a; }
-    }
-  </style>
-  <rect width="32" height="32" rx="6" />
-  <text x="16" y="22" text-anchor="middle" font-family="ui-monospace, Menlo, Consolas, monospace" font-size="16" font-weight="700">om</text>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512" role="img" aria-label="theoldman">
+  <rect width="512" height="512" rx="112" fill="#0A0A0A"/>
+  <g fill="none" stroke="#FFFFFF" stroke-width="40" stroke-linecap="round">
+    <circle cx="166" cy="200" r="62"/>
+    <circle cx="346" cy="200" r="62"/>
+    <path d="M228 196 C244 178 268 178 284 196"/>
+  </g>
+  <path fill="#FFFFFF" transform="translate(256 362) scale(1.85) translate(-256 -360)" d="M256 342 C238 330 210 330 192 344 C178 356 172 374 176 392 C186 378 206 370 228 372 C240 373 250 368 256 360 C262 368 272 373 284 372 C306 370 326 378 336 392 C340 374 334 356 320 344 C302 330 274 330 256 342 Z"/>
 </svg>
