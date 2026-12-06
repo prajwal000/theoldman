@@ -1,6 +1,5 @@
 import { execFileSync } from 'node:child_process';
-import { mkdtempSync, readdirSync, readFileSync, rmSync } from 'node:fs';
-import { tmpdir } from 'node:os';
+import { mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync } from 'node:fs';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
@@ -12,7 +11,8 @@ const repoFile = (path: string): string =>
   readFileSync(new URL(`../../${path}`, import.meta.url), 'utf8').replaceAll('\r\n', '\n');
 
 // The real production build, in a separate process and a temporary folder, so the test checks
-// what would be deployed and leaves site/dist alone.
+// what would be deployed and leaves site/dist alone. The folder is inside the package: on Windows
+// an output folder on another drive than the source makes Astro's build fail.
 let outDir = '';
 let html = '';
 let css = '';
@@ -43,12 +43,22 @@ function splitByMotionQuery(text: string): { inside: string; outside: string } {
 }
 
 beforeAll(() => {
-  outDir = mkdtempSync(join(tmpdir(), 'theoldman-site-'));
-  execFileSync(
-    process.execPath,
-    [join(siteRoot, 'node_modules/astro/bin/astro.mjs'), 'build', '--outDir', outDir],
-    { cwd: siteRoot, stdio: 'pipe', env: { ...process.env, ASTRO_TELEMETRY_DISABLED: '1' } },
-  );
+  const cache = join(siteRoot, 'node_modules', '.cache');
+  mkdirSync(cache, { recursive: true });
+  outDir = mkdtempSync(join(cache, 'site-test-'));
+  try {
+    execFileSync(
+      process.execPath,
+      [join(siteRoot, 'node_modules/astro/bin/astro.mjs'), 'build', '--outDir', outDir],
+      { cwd: siteRoot, stdio: 'pipe', env: { ...process.env, ASTRO_TELEMETRY_DISABLED: '1' } },
+    );
+  } catch (error) {
+    const output = error as { stdout?: Buffer; stderr?: Buffer };
+    throw new Error(
+      `astro build failed:\n${String(output.stdout ?? '')}\n${String(output.stderr ?? '')}`,
+      { cause: error },
+    );
+  }
   files = readdirSync(outDir, { recursive: true, encoding: 'utf8' }).map((file) =>
     file.replaceAll('\\', '/'),
   );
