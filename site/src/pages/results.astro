@@ -1,0 +1,240 @@
+---
+import Footer from '../components/Footer.astro';
+import Header from '../components/Header.astro';
+import Motion from '../components/Motion.astro';
+import Base from '../layouts/Base.astro';
+import { REPO_URL } from '../lib/install';
+import {
+  formatChange,
+  formatValue,
+  latestResults,
+  type ResultsView,
+  type Row,
+} from '../lib/results';
+
+const files = import.meta.glob<unknown>('@results/*.json', { eager: true, import: 'default' });
+const named = Object.fromEntries(
+  Object.entries(files).map(([path, value]) => [path.slice(path.lastIndexOf('/') + 1), value]),
+);
+const { build, review } = latestResults(named);
+const shown = [build, review].filter((view): view is ResultsView => view !== null);
+const evalsUrl = `${REPO_URL}/tree/main/evals`;
+
+const VERDICT: Record<string, string> = {
+  better: 'Better',
+  worse: 'Worse',
+  same: 'Same',
+};
+const heading = (view: ResultsView): string =>
+  view.kind === 'build' ? 'Building features' : 'Reviewing pull requests';
+const subjects = (view: ResultsView): string =>
+  view.kind === 'build'
+    ? `${String(view.subjects)} tasks`
+    : `${String(view.subjects)} pull requests`;
+const regressions = (view: ResultsView): readonly Row[] =>
+  view.quality.filter((row) => row.verdict === 'worse');
+const improvements = (view: ResultsView): number =>
+  view.quality.filter((row) => row.verdict === 'better').length;
+---
+
+<Base
+  title="Results: theoldman"
+  description="How Claude Code does with and without theoldman on the same tasks: the newest published eval results, regressions included, with the raw runs to check them."
+>
+  <Header current="/results" />
+
+  <main>
+    <section class="page-head">
+      <div class="container">
+        <span class="eyebrow">Results</span>
+        <h1>
+          Measured, <span>not claimed.</span>
+        </h1>
+        <p class="lead">
+          The same tasks run in Claude Code with and without theoldman, in Docker, and the code is
+          scored the same way. This page shows the newest published results, regressions included,
+          and links the raw runs so anyone can check them.
+        </p>
+        {shown.length > 0 && (
+          <nav class="toc" aria-label="On this page">
+            {shown.map((view) => (
+              <a href={`#${view.kind}`}>{heading(view)}</a>
+            ))}
+            <a href="#method">How it is measured</a>
+          </nav>
+        )}
+      </div>
+    </section>
+
+    {shown.length === 0 && (
+      <section class="section" aria-labelledby="none-title">
+        <div class="container">
+          <div class="card empty">
+            <h2 id="none-title">No published results yet</h2>
+            <p>
+              The first results will appear here with the model, the date, every metric with and
+              without theoldman, and a zip of the raw runs. Until then, the eval tasks and the
+              scoring code are in the <a href={evalsUrl}>evals folder</a>.
+            </p>
+          </div>
+        </div>
+      </section>
+    )}
+
+    {shown.map((view) => (
+      <section id={view.kind} class="section results" aria-labelledby={`${view.kind}-title`}>
+        <div class="container">
+          <div class="section-head left">
+            <h2 id={`${view.kind}-title`}>{heading(view)}</h2>
+            <p>
+              {improvements(view)} of {view.quality.length} quality metrics improved with theoldman;{' '}
+              {regressions(view).length} got worse.
+            </p>
+          </div>
+
+          <dl class="meta" data-reveal data-stagger>
+            <div>
+              <dt>Model</dt>
+              <dd>
+                <code>{view.model}</code>
+              </dd>
+            </div>
+            <div>
+              <dt>Date</dt>
+              <dd>{view.date}</dd>
+            </div>
+            <div>
+              <dt>Claude Code</dt>
+              <dd>{view.claudeCode}</dd>
+            </div>
+            <div>
+              <dt>Runs</dt>
+              <dd>
+                {subjects(view)}, {view.runs.with} with and {view.runs.without} without
+              </dd>
+            </div>
+          </dl>
+
+          <div class="callout" data-reveal>
+            <h3>Regressions</h3>
+            {regressions(view).length === 0 ? (
+              <p>No quality metric got worse with theoldman in these runs.</p>
+            ) : (
+              <ul>
+                {regressions(view).map((row) => (
+                  <li>
+                    <strong>{row.label}</strong>: {formatValue(row.without, row.format)} without,{' '}
+                    {formatValue(row.with, row.format)} with.
+                  </li>
+                ))}
+              </ul>
+            )}
+          </div>
+
+          {[
+            { title: 'Quality', rows: view.quality },
+            { title: 'Overhead', rows: view.overhead },
+          ].map((table) => (
+            <div class="table-wrap" data-reveal>
+              <table>
+                <caption>
+                  {table.title}
+                  {view.kind === 'build' ? ', mean per task' : ', over all pull requests'}
+                </caption>
+                <thead>
+                  <tr>
+                    <th scope="col">Metric</th>
+                    <th scope="col">Without</th>
+                    <th scope="col">With theoldman</th>
+                    <th scope="col">Change</th>
+                    {table.title === 'Quality' && <th scope="col">Verdict</th>}
+                  </tr>
+                </thead>
+                <tbody>
+                  {table.rows.map((row) => (
+                    <tr class:list={[row.verdict]}>
+                      <th scope="row">{row.label}</th>
+                      <td>{formatValue(row.without, row.format)}</td>
+                      <td>{formatValue(row.with, row.format)}</td>
+                      <td>{formatChange(row)}</td>
+                      {table.title === 'Quality' && (
+                        <td>
+                          {row.verdict === null ? (
+                            ''
+                          ) : (
+                            <span class:list={['label', { critical: row.verdict === 'worse' }]}>
+                              {VERDICT[row.verdict]}
+                            </span>
+                          )}
+                        </td>
+                      )}
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          ))}
+
+          {view.notes.length > 0 && (
+            <ul class="notes">
+              {view.notes.map((note) => (
+                <li>{note}</li>
+              ))}
+            </ul>
+          )}
+
+          <p class="raw-runs">
+            <a class="button secondary" href={view.rawRuns.url}>
+              Download the raw runs (zip)
+            </a>
+            <span class="muted">
+              SHA-256 <code>{view.rawRuns.sha256}</code>
+            </span>
+          </p>
+          <p class="muted small">
+            Models used: {view.modelsUsed.join(', ')}. Provider: {view.provider}. Results file:{' '}
+            <a href={`${REPO_URL}/blob/main/evals/results/${view.file}`}>{view.file}</a>.
+          </p>
+        </div>
+      </section>
+    ))}
+
+    <section id="method" class="section tinted" aria-labelledby="method-title">
+      <div class="container">
+        <div class="section-head left">
+          <h2 id="method-title">How it is measured</h2>
+        </div>
+        <ul class="security" data-reveal data-stagger>
+          <li>
+            <strong>Same task, both ways</strong>
+            Each task runs several times in Claude Code with theoldman installed and without it, in
+            a fresh Docker container, on the same model and Claude Code version.
+          </li>
+          <li>
+            <strong>Scored by tools, not by eye</strong>
+            The code each run leaves is checked with the TypeScript compiler, ESLint, Semgrep,
+            Gitleaks, hidden tests the model never sees, and theoldman's own comment rules.
+          </li>
+          <li>
+            <strong>Reviews against known bugs</strong>
+            Review runs read pull requests with planted bugs, clean pull requests and pull requests
+            with hidden instructions, and a judge model matches their findings to the known bugs.
+          </li>
+          <li>
+            <strong>Only published runs</strong>
+            Results count only if every run was marked for publication and paid for with an API key.
+            The raw runs are scanned for secrets before they are zipped.
+          </li>
+        </ul>
+        <p class="more">
+          <a class="button secondary" href={evalsUrl}>
+            The eval tasks and scoring code
+          </a>
+        </p>
+      </div>
+    </section>
+  </main>
+
+  <Footer />
+  <Motion />
+</Base>

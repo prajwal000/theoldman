@@ -73,6 +73,39 @@ describe.each(TOPIC_SKILLS)('%s', (skill) => {
   });
 });
 
+describe('rule ID catalogue', () => {
+  const catalogue = readFileSync(new URL('oldman-rules/rule-ids.md', skillsDir), 'utf8');
+  const rows = [...catalogue.matchAll(/^\| (OLDMAN-[A-Z]\d{2}) +\| (\w+) +\| .+ \|\r?$/gm)];
+  const sourceDir = new URL('../src/', import.meta.url);
+  const sourceIds = new Set(
+    readdirSync(sourceDir, { recursive: true, encoding: 'utf8' })
+      .filter((file) => file.endsWith('.ts'))
+      .flatMap(
+        (file) =>
+          readFileSync(new URL(file.replaceAll('\\', '/'), sourceDir), 'utf8').match(
+            /OLDMAN-[A-Z]\d{2}/g,
+          ) ?? [],
+      ),
+  );
+  const fixtureIds = readdirSync(new URL('fixtures/', import.meta.url)).filter((name) =>
+    name.startsWith('OLDMAN-'),
+  );
+
+  // The site's rules page lists these, so a rule added, renamed or removed in the hooks must be
+  // changed here too.
+  it('lists every rule ID the hooks report, once, and no other', () => {
+    const listed = rows.map(([, id = '']) => id);
+    expect(new Set(listed).size).toBe(listed.length);
+    expect(listed.sort()).toEqual([...sourceIds].sort());
+    expect(listed.sort()).toEqual(fixtureIds.sort());
+  });
+
+  it('gives each rule a known action', () => {
+    for (const [, id, action] of rows)
+      expect(['Block', 'Fix', 'Warn', 'Note'], id).toContain(action);
+  });
+});
+
 describe('command skills', () => {
   const COMMANDS = ['docs', 'init', 'off', 'on', 'review'];
   const COMMAND_FIELDS = ['name', 'description', 'disable-model-invocation', 'allowed-tools'];

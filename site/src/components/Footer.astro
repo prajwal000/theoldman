@@ -1,0 +1,17 @@
+---
+import { REPO_URL } from '../lib/install';
+import Logo from './Logo.astro';
+---
+
+<footer class="site-footer">
+  <div class="container">
+    <Logo variant="lockup" label="theoldman.dev" />
+    <span>MIT license</span>
+    <nav aria-label="Footer">
+      <a href={REPO_URL}>GitHub</a>
+      <a href="/rules">Rules</a>
+      <a href="/results">Results</a>
+      <a href={`${REPO_URL}/tree/main/action`}>GitHub Action</a>
+    </nav>
+  </div>
+</footer>

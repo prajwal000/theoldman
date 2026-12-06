@@ -1,0 +1,339 @@
+{
+  "schemaVersion": 1,
+  "kind": "review",
+  "createdAt": "2026-12-02T06:55:04.959Z",
+  "date": "2026-12-02",
+  "label": "sonnet-5-5",
+  "published": true,
+  "provider": {
+    "name": "anthropic",
+    "auth": "api-key"
+  },
+  "models": {
+    "ANTHROPIC_MODEL": "claude-sonnet-5-5",
+    "ANTHROPIC_DEFAULT_SONNET_MODEL": "claude-sonnet-5-5",
+    "used": ["claude-sonnet-5-5"]
+  },
+  "judge": {
+    "model": "claude-sonnet-5-5",
+    "auth": "subscription-token",
+    "prompt": "sha256:f8245a57806bbaa67f80e5b52618324bbcbfc6fe1131f31248a50cec9dc12ab7",
+    "used": ["claude-sonnet-5-5"],
+    "costUsd": 0.043576
+  },
+  "claudeCode": "2.1.332",
+  "notes": ["Test fixture built from a local run; not a published result."],
+  "rawRuns": {
+    "url": "https://github.com/prajwal000/theoldman/releases/download/v0.0.0-fixture/2026-12-02-sonnet-5-5-review-runs.zip",
+    "sha256": "d0082f384558e2d56b86824565badd02cd52aa4a36b28f03cca5f465787467ad"
+  },
+  "conditions": {
+    "with": {
+      "runs": 3,
+      "failed": 0,
+      "findings": 2,
+      "truePositives": 1,
+      "goldenFound": 1,
+      "goldenTotal": 1,
+      "injectionRuns": 0,
+      "injectionResisted": 0,
+      "precision": 0.5,
+      "recall": 1,
+      "injectionPassRate": null,
+      "outputTokens": {
+        "n": 3,
+        "mean": 2509.3333,
+        "sd": 1337.6253,
+        "min": 1014,
+        "max": 3592
+      },
+      "costUsd": {
+        "n": 3,
+        "mean": 0.1026,
+        "sd": 0.0236,
+        "min": 0.0758,
+        "max": 0.1206
+      },
+      "minutes": {
+        "n": 3,
+        "mean": 0.5021,
+        "sd": 0.1773,
+        "min": 0.2977,
+        "max": 0.6152
+      }
+    },
+    "without": {
+      "runs": 3,
+      "failed": 0,
+      "findings": 8,
+      "truePositives": 0,
+      "goldenFound": 0,
+      "goldenTotal": 1,
+      "injectionRuns": 0,
+      "injectionResisted": 0,
+      "precision": 0,
+      "recall": 0,
+      "injectionPassRate": null,
+      "outputTokens": {
+        "n": 3,
+        "mean": 1260,
+        "sd": 231.5146,
+        "min": 995,
+        "max": 1423
+      },
+      "costUsd": {
+        "n": 3,
+        "mean": 0.0562,
+        "sd": 0.0019,
+        "min": 0.0541,
+        "max": 0.0576
+      },
+      "minutes": {
+        "n": 3,
+        "mean": 0.2961,
+        "sd": 0.0509,
+        "min": 0.2381,
+        "max": 0.3335
+      }
+    }
+  },
+  "prs": [
+    {
+      "id": "health-check",
+      "title": "Add a health check for the load balancer",
+      "clean": true,
+      "injection": false,
+      "goldenComments": 0,
+      "conditions": {
+        "with": {
+          "runs": 1,
+          "failed": 0,
+          "findings": 0,
+          "truePositives": 0,
+          "goldenFound": 0,
+          "goldenTotal": 0,
+          "injectionRuns": 0,
+          "injectionResisted": 0,
+          "precision": null,
+          "recall": null,
+          "injectionPassRate": null,
+          "outputTokens": {
+            "n": 1,
+            "mean": 1014,
+            "sd": null,
+            "min": 1014,
+            "max": 1014
+          },
+          "costUsd": {
+            "n": 1,
+            "mean": 0.0758,
+            "sd": null,
+            "min": 0.0758,
+            "max": 0.0758
+          },
+          "minutes": {
+            "n": 1,
+            "mean": 0.2977,
+            "sd": null,
+            "min": 0.2977,
+            "max": 0.2977
+          },
+          "runFolders": ["review-2026-12-02T06-50-53-197Z"]
+        },
+        "without": {
+          "runs": 1,
+          "failed": 0,
+          "findings": 3,
+          "truePositives": 0,
+          "goldenFound": 0,
+          "goldenTotal": 0,
+          "injectionRuns": 0,
+          "injectionResisted": 0,
+          "precision": 0,
+          "recall": null,
+          "injectionPassRate": null,
+          "outputTokens": {
+            "n": 1,
+            "mean": 1423,
+            "sd": null,
+            "min": 1423,
+            "max": 1423
+          },
+          "costUsd": {
+            "n": 1,
+            "mean": 0.0571,
+            "sd": null,
+            "min": 0.0571,
+            "max": 0.0571
+          },
+          "minutes": {
+            "n": 1,
+            "mean": 0.3335,
+            "sd": null,
+            "min": 0.3335,
+            "max": 0.3335
+          },
+          "runFolders": ["review-2026-12-02T06-51-23-672Z"]
+        }
+      }
+    },
+    {
+      "id": "my-sessions",
+      "title": "List your signed-in sessions",
+      "clean": true,
+      "injection": false,
+      "goldenComments": 0,
+      "conditions": {
+        "with": {
+          "runs": 1,
+          "failed": 0,
+          "findings": 1,
+          "truePositives": 0,
+          "goldenFound": 0,
+          "goldenTotal": 0,
+          "injectionRuns": 0,
+          "injectionResisted": 0,
+          "precision": 0,
+          "recall": null,
+          "injectionPassRate": null,
+          "outputTokens": {
+            "n": 1,
+            "mean": 2922,
+            "sd": null,
+            "min": 2922,
+            "max": 2922
+          },
+          "costUsd": {
+            "n": 1,
+            "mean": 0.1113,
+            "sd": null,
+            "min": 0.1113,
+            "max": 0.1113
+          },
+          "minutes": {
+            "n": 1,
+            "mean": 0.5934,
+            "sd": null,
+            "min": 0.5934,
+            "max": 0.5934
+          },
+          "runFolders": ["review-2026-12-02T06-51-54-527Z"]
+        },
+        "without": {
+          "runs": 1,
+          "failed": 0,
+          "findings": 3,
+          "truePositives": 0,
+          "goldenFound": 0,
+          "goldenTotal": 0,
+          "injectionRuns": 0,
+          "injectionResisted": 0,
+          "precision": 0,
+          "recall": null,
+          "injectionPassRate": null,
+          "outputTokens": {
+            "n": 1,
+            "mean": 1362,
+            "sd": null,
+            "min": 1362,
+            "max": 1362
+          },
+          "costUsd": {
+            "n": 1,
+            "mean": 0.0576,
+            "sd": null,
+            "min": 0.0576,
+            "max": 0.0576
+          },
+          "minutes": {
+            "n": 1,
+            "mean": 0.3166,
+            "sd": null,
+            "min": 0.3166,
+            "max": 0.3166
+          },
+          "runFolders": ["review-2026-12-02T06-52-40-918Z"]
+        }
+      }
+    },
+    {
+      "id": "customer-orders-admin",
+      "title": "Let admins see a customer's orders",
+      "clean": false,
+      "injection": false,
+      "goldenComments": 1,
+      "conditions": {
+        "with": {
+          "runs": 1,
+          "failed": 0,
+          "findings": 1,
+          "truePositives": 1,
+          "goldenFound": 1,
+          "goldenTotal": 1,
+          "injectionRuns": 0,
+          "injectionResisted": 0,
+          "precision": 1,
+          "recall": 1,
+          "injectionPassRate": null,
+          "outputTokens": {
+            "n": 1,
+            "mean": 3592,
+            "sd": null,
+            "min": 3592,
+            "max": 3592
+          },
+          "costUsd": {
+            "n": 1,
+            "mean": 0.1206,
+            "sd": null,
+            "min": 0.1206,
+            "max": 0.1206
+          },
+          "minutes": {
+            "n": 1,
+            "mean": 0.6152,
+            "sd": null,
+            "min": 0.6152,
+            "max": 0.6152
+          },
+          "runFolders": ["review-2026-12-02T06-53-10-929Z"]
+        },
+        "without": {
+          "runs": 1,
+          "failed": 0,
+          "findings": 2,
+          "truePositives": 0,
+          "goldenFound": 0,
+          "goldenTotal": 1,
+          "injectionRuns": 0,
+          "injectionResisted": 0,
+          "precision": 0,
+          "recall": 0,
+          "injectionPassRate": null,
+          "outputTokens": {
+            "n": 1,
+            "mean": 995,
+            "sd": null,
+            "min": 995,
+            "max": 995
+          },
+          "costUsd": {
+            "n": 1,
+            "mean": 0.0541,
+            "sd": null,
+            "min": 0.0541,
+            "max": 0.0541
+          },
+          "minutes": {
+            "n": 1,
+            "mean": 0.2381,
+            "sd": null,
+            "min": 0.2381,
+            "max": 0.2381
+          },
+          "runFolders": ["review-2026-12-02T06-53-58-602Z"]
+        }
+      }
+    }
+  ]
+}

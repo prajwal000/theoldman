@@ -1,6 +1,7 @@
 ---
 import rulesSkill from '../../../plugin/skills/oldman-rules/SKILL.md?raw';
 import BeforeAfter from '../components/BeforeAfter.astro';
+import Footer from '../components/Footer.astro';
 import GuardDemo from '../components/GuardDemo.astro';
 import Header from '../components/Header.astro';
 import HowItWorks from '../components/HowItWorks.astro';
@@ -17,7 +18,6 @@ import { parseRuleSections, splitInlineCode } from '../lib/rules';
 const RULES_SHOWN = 2;
 const sections = parseRuleSections(rulesSkill);
 const ruleCount = sections.reduce((total, section) => total + section.rules.length, 0);
-const rulesUrl = `${REPO_URL}/blob/main/plugin/skills/oldman-rules/SKILL.md`;
 const actionUrl = `${REPO_URL}/tree/main/action`;
 ---
 
@@ -246,7 +246,7 @@ const actionUrl = `${REPO_URL}/tree/main/action`;
           ))}
         </div>
         <p class="more">
-          <a class="button secondary" href={rulesUrl}>
+          <a class="button secondary" href="/rules">
             Read all the rules
           </a>
         </p>
@@ -317,16 +317,6 @@ const actionUrl = `${REPO_URL}/tree/main/action`;
     </section>
   </main>
 
-  <footer class="site-footer">
-    <div class="container">
-      <Logo variant="lockup" label="theoldman.dev" />
-      <span>MIT license</span>
-      <nav aria-label="Footer">
-        <a href={REPO_URL}>GitHub</a>
-        <a href={rulesUrl}>Rules</a>
-        <a href={actionUrl}>GitHub Action</a>
-      </nav>
-    </div>
-  </footer>
+  <Footer />
   <Motion />
 </Base>

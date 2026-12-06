@@ -16,7 +16,7 @@ import { detectProvider, type Env, type ProviderAuth, type ProviderName } from '
 import { dockerEnv, secretValues } from '../secrets.ts';
 import { judgePrompt, readJudgePrompt, runJudge } from './judge.ts';
 import { isScorable, type RunMetrics, runMetrics } from './metrics.ts';
-import { modelLabel, writeResultsFile } from './results.ts';
+import { modelLabel, type RawRuns, writeResultsFile } from './results.ts';
 import {
   addCounts,
   type Counts,
@@ -77,6 +77,7 @@ export interface ReviewResults {
   };
   readonly claudeCode: string;
   readonly notes: readonly string[];
+  readonly rawRuns?: RawRuns;
   readonly conditions: Partial<Record<Condition, Summary>>;
   readonly prs: readonly PrResult[];
 }

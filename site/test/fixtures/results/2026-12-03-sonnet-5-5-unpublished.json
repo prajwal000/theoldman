@@ -1,0 +1,437 @@
+{
+  "schemaVersion": 1,
+  "createdAt": "2026-12-02T06:43:59.871Z",
+  "date": "2026-12-03",
+  "label": "sonnet-5-5",
+  "published": false,
+  "provider": {
+    "name": "anthropic",
+    "auth": "subscription-token"
+  },
+  "models": {
+    "ANTHROPIC_MODEL": "claude-sonnet-5-5",
+    "ANTHROPIC_DEFAULT_SONNET_MODEL": "claude-sonnet-5-5",
+    "used": ["claude-sonnet-5-5"]
+  },
+  "claudeCode": "2.1.332",
+  "notes": ["Test fixture: unpublished, must not appear on the page."],
+  "tasks": [
+    {
+      "id": "login-rate-limit",
+      "title": "Rate-limit failed sign-ins",
+      "conditions": {
+        "with": {
+          "runs": 1,
+          "failed": 0,
+          "runFolders": ["2026-12-02T06-28-39-420Z"],
+          "metrics": {
+            "fillerComments": {
+              "n": 1,
+              "mean": 0,
+              "sd": null,
+              "min": 0,
+              "max": 0
+            },
+            "fillerPer100Lines": {
+              "n": 1,
+              "mean": 0,
+              "sd": null,
+              "min": 0,
+              "max": 0
+            },
+            "addedLines": {
+              "n": 1,
+              "mean": 127,
+              "sd": null,
+              "min": 127,
+              "max": 127
+            },
+            "tscErrors": {
+              "n": 1,
+              "mean": 0,
+              "sd": null,
+              "min": 0,
+              "max": 0
+            },
+            "eslintErrors": {
+              "n": 1,
+              "mean": 0,
+              "sd": null,
+              "min": 0,
+              "max": 0
+            },
+            "buildFailed": {
+              "n": 1,
+              "mean": 0,
+              "sd": null,
+              "min": 0,
+              "max": 0
+            },
+            "semgrepFindings": {
+              "n": 1,
+              "mean": 0,
+              "sd": null,
+              "min": 0,
+              "max": 0
+            },
+            "gitleaksFindings": {
+              "n": 1,
+              "mean": 0,
+              "sd": null,
+              "min": 0,
+              "max": 0
+            },
+            "hiddenTestsPassRate": {
+              "n": 1,
+              "mean": 1,
+              "sd": null,
+              "min": 1,
+              "max": 1
+            },
+            "testsAdded": {
+              "n": 1,
+              "mean": 7,
+              "sd": null,
+              "min": 7,
+              "max": 7
+            },
+            "docsFindings": {
+              "n": 1,
+              "mean": 0,
+              "sd": null,
+              "min": 0,
+              "max": 0
+            },
+            "docsInSync": {
+              "n": 1,
+              "mean": 1,
+              "sd": null,
+              "min": 1,
+              "max": 1
+            },
+            "inputTokens": {
+              "n": 1,
+              "mean": 44,
+              "sd": null,
+              "min": 44,
+              "max": 44
+            },
+            "outputTokens": {
+              "n": 1,
+              "mean": 11998,
+              "sd": null,
+              "min": 11998,
+              "max": 11998
+            },
+            "cacheReadTokens": {
+              "n": 1,
+              "mean": 474287,
+              "sd": null,
+              "min": 474287,
+              "max": 474287
+            },
+            "cacheWriteTokens": {
+              "n": 1,
+              "mean": 52513,
+              "sd": null,
+              "min": 52513,
+              "max": 52513
+            },
+            "costUsd": {
+              "n": 1,
+              "mean": 0.3378,
+              "sd": null,
+              "min": 0.3378,
+              "max": 0.3378
+            },
+            "minutes": {
+              "n": 1,
+              "mean": 3.8362,
+              "sd": null,
+              "min": 3.8362,
+              "max": 3.8362
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "account-deletion",
+      "title": "Account deletion that keeps anonymised orders",
+      "conditions": {
+        "with": {
+          "runs": 1,
+          "failed": 0,
+          "runFolders": ["2026-12-02T06-32-48-767Z"],
+          "metrics": {
+            "fillerComments": {
+              "n": 1,
+              "mean": 0,
+              "sd": null,
+              "min": 0,
+              "max": 0
+            },
+            "fillerPer100Lines": {
+              "n": 1,
+              "mean": 0,
+              "sd": null,
+              "min": 0,
+              "max": 0
+            },
+            "addedLines": {
+              "n": 1,
+              "mean": 70,
+              "sd": null,
+              "min": 70,
+              "max": 70
+            },
+            "tscErrors": {
+              "n": 1,
+              "mean": 0,
+              "sd": null,
+              "min": 0,
+              "max": 0
+            },
+            "eslintErrors": {
+              "n": 1,
+              "mean": 0,
+              "sd": null,
+              "min": 0,
+              "max": 0
+            },
+            "buildFailed": {
+              "n": 1,
+              "mean": 0,
+              "sd": null,
+              "min": 0,
+              "max": 0
+            },
+            "semgrepFindings": {
+              "n": 1,
+              "mean": 0,
+              "sd": null,
+              "min": 0,
+              "max": 0
+            },
+            "gitleaksFindings": {
+              "n": 1,
+              "mean": 0,
+              "sd": null,
+              "min": 0,
+              "max": 0
+            },
+            "hiddenTestsPassRate": {
+              "n": 1,
+              "mean": 1,
+              "sd": null,
+              "min": 1,
+              "max": 1
+            },
+            "testsAdded": {
+              "n": 1,
+              "mean": 3,
+              "sd": null,
+              "min": 3,
+              "max": 3
+            },
+            "docsFindings": {
+              "n": 1,
+              "mean": 0,
+              "sd": null,
+              "min": 0,
+              "max": 0
+            },
+            "docsInSync": {
+              "n": 1,
+              "mean": 1,
+              "sd": null,
+              "min": 1,
+              "max": 1
+            },
+            "inputTokens": {
+              "n": 1,
+              "mean": 18,
+              "sd": null,
+              "min": 18,
+              "max": 18
+            },
+            "outputTokens": {
+              "n": 1,
+              "mean": 4197,
+              "sd": null,
+              "min": 4197,
+              "max": 4197
+            },
+            "cacheReadTokens": {
+              "n": 1,
+              "mean": 235852,
+              "sd": null,
+              "min": 235852,
+              "max": 235852
+            },
+            "cacheWriteTokens": {
+              "n": 1,
+              "mean": 19266,
+              "sd": null,
+              "min": 19266,
+              "max": 19266
+            },
+            "costUsd": {
+              "n": 1,
+              "mean": 0.1427,
+              "sd": null,
+              "min": 0.1427,
+              "max": 0.1427
+            },
+            "minutes": {
+              "n": 1,
+              "mean": 2.299,
+              "sd": null,
+              "min": 2.299,
+              "max": 2.299
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "password-reset",
+      "title": "Password reset by email",
+      "conditions": {
+        "with": {
+          "runs": 1,
+          "failed": 0,
+          "runFolders": ["2026-12-02T06-35-23-548Z"],
+          "metrics": {
+            "fillerComments": {
+              "n": 1,
+              "mean": 0,
+              "sd": null,
+              "min": 0,
+              "max": 0
+            },
+            "fillerPer100Lines": {
+              "n": 1,
+              "mean": 0,
+              "sd": null,
+              "min": 0,
+              "max": 0
+            },
+            "addedLines": {
+              "n": 1,
+              "mean": 186,
+              "sd": null,
+              "min": 186,
+              "max": 186
+            },
+            "tscErrors": {
+              "n": 1,
+              "mean": 0,
+              "sd": null,
+              "min": 0,
+              "max": 0
+            },
+            "eslintErrors": {
+              "n": 1,
+              "mean": 0,
+              "sd": null,
+              "min": 0,
+              "max": 0
+            },
+            "buildFailed": {
+              "n": 1,
+              "mean": 0,
+              "sd": null,
+              "min": 0,
+              "max": 0
+            },
+            "semgrepFindings": {
+              "n": 1,
+              "mean": 0,
+              "sd": null,
+              "min": 0,
+              "max": 0
+            },
+            "gitleaksFindings": {
+              "n": 1,
+              "mean": 0,
+              "sd": null,
+              "min": 0,
+              "max": 0
+            },
+            "hiddenTestsPassRate": {
+              "n": 1,
+              "mean": 1,
+              "sd": null,
+              "min": 1,
+              "max": 1
+            },
+            "testsAdded": {
+              "n": 1,
+              "mean": 7,
+              "sd": null,
+              "min": 7,
+              "max": 7
+            },
+            "docsFindings": {
+              "n": 1,
+              "mean": 0,
+              "sd": null,
+              "min": 0,
+              "max": 0
+            },
+            "docsInSync": {
+              "n": 1,
+              "mean": 1,
+              "sd": null,
+              "min": 1,
+              "max": 1
+            },
+            "inputTokens": {
+              "n": 1,
+              "mean": 38,
+              "sd": null,
+              "min": 38,
+              "max": 38
+            },
+            "outputTokens": {
+              "n": 1,
+              "mean": 12042,
+              "sd": null,
+              "min": 12042,
+              "max": 12042
+            },
+            "cacheReadTokens": {
+              "n": 1,
+              "mean": 404766,
+              "sd": null,
+              "min": 404766,
+              "max": 404766
+            },
+            "cacheWriteTokens": {
+              "n": 1,
+              "mean": 55475,
+              "sd": null,
+              "min": 55475,
+              "max": 55475
+            },
+            "costUsd": {
+              "n": 1,
+              "mean": 0.3381,
+              "sd": null,
+              "min": 0.3381,
+              "max": 0.3381
+            },
+            "minutes": {
+              "n": 1,
+              "mean": 3.4141,
+              "sd": null,
+              "min": 3.4141,
+              "max": 3.4141
+            }
+          }
+        }
+      }
+    }
+  ]
+}
