@@ -13,6 +13,17 @@ const { title, description } = Astro.props;
 <html lang="en">
   <head>
     <meta charset="utf-8" />
+    <!-- Runs before the styles load, so a saved theme never flashes the system one first. -->
+    <script is:inline>
+      (() => {
+        try {
+          const theme = localStorage.getItem('theoldman-theme');
+          if (theme === 'light' || theme === 'dark') document.documentElement.dataset.theme = theme;
+        } catch {
+          // Storage can be blocked (private windows, strict settings): follow the system theme.
+        }
+      })();
+    </script>
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="description" content={description} />
     <meta name="color-scheme" content="light dark" />

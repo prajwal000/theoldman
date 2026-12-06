@@ -1,0 +1,29 @@
+<script>
+  // Elements on screen at load are marked visible at once. Only those further down are hidden
+  // (pending) until they scroll into view, so if this script never runs, nothing stays hidden.
+  const targets = document.querySelectorAll<HTMLElement>('[data-reveal]');
+  const observer =
+    'IntersectionObserver' in window
+      ? new IntersectionObserver(
+          (entries) => {
+            for (const entry of entries) {
+              if (!entry.isIntersecting) continue;
+              entry.target.classList.add('visible');
+              observer?.unobserve(entry.target);
+            }
+          },
+          // Any part of the element counts, so one taller than the screen still appears.
+          { threshold: 0 },
+        )
+      : undefined;
+
+  for (const target of targets) {
+    const below = target.getBoundingClientRect().top > window.innerHeight;
+    if (below && observer !== undefined) {
+      target.classList.add('pending');
+      observer.observe(target);
+    } else {
+      target.classList.add('visible');
+    }
+  }
+</script>

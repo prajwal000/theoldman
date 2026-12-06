@@ -1,0 +1,46 @@
+---
+import { splitInlineCode } from '../lib/rules';
+
+const STEPS = [
+  {
+    when: 'Session start',
+    what: "Claude gets a short summary of the core rules and the stack in your project's `package.json`.",
+  },
+  {
+    when: 'Each prompt',
+    what: 'A keyword router adds up to four rules for the topic, such as auth or databases. It makes no model call.',
+  },
+  {
+    when: 'Before a command or write',
+    what: 'The guard blocks risky actions before they run and tells Claude why.',
+  },
+  {
+    when: 'After each edit',
+    what: 'Checks read the lines Claude added and ask it to fix what they find, such as `any` or a leftover `console.log`.',
+  },
+  {
+    when: 'Before Claude finishes',
+    what: 'The change is reviewed. On larger changes a reviewer subagent reads the diff, a verifier keeps only the findings it can confirm, and Claude fixes the Critical and Important ones.',
+  },
+  {
+    when: 'On each pull request',
+    what: 'The same review runs in GitHub Actions and comments on each confirmed Critical or Important finding.',
+  },
+];
+---
+
+<ol class="flow" data-reveal>
+  {STEPS.map((step, index) => (
+    <li style={`--i: ${String(index)}`}>
+      <span class="step" aria-hidden="true">
+        {index + 1}
+      </span>
+      <h3>{step.when}</h3>
+      <p>
+        {splitInlineCode(step.what).map((part) =>
+          part.code ? <code>{part.text}</code> : part.text,
+        )}
+      </p>
+    </li>
+  ))}
+</ol>

@@ -1,6 +1,11 @@
 ---
 import rulesSkill from '../../../plugin/skills/oldman-rules/SKILL.md?raw';
+import BeforeAfter from '../components/BeforeAfter.astro';
+import GuardDemo from '../components/GuardDemo.astro';
+import HowItWorks from '../components/HowItWorks.astro';
 import InstallCommands from '../components/InstallCommands.astro';
+import Reveal from '../components/Reveal.astro';
+import ThemeToggle from '../components/ThemeToggle.astro';
 import Base from '../layouts/Base.astro';
 import { REPO_URL } from '../lib/install';
 import { parseRuleSections, splitInlineCode } from '../lib/rules';
@@ -19,7 +24,10 @@ const actionUrl = `${REPO_URL}/tree/main/action`;
     <a class="name" href="/">
       theoldman
     </a>
-    <a href={REPO_URL}>GitHub</a>
+    <nav class="links">
+      <a href={REPO_URL}>GitHub</a>
+      <ThemeToggle />
+    </nav>
   </header>
 
   <main>
@@ -38,7 +46,7 @@ const actionUrl = `${REPO_URL}/tree/main/action`;
 
     <section aria-labelledby="what-title">
       <h2 id="what-title">What it does</h2>
-      <div class="cards">
+      <div class="cards" data-reveal>
         <article>
           <h3>Builder</h3>
           <p>
@@ -63,6 +71,23 @@ const actionUrl = `${REPO_URL}/tree/main/action`;
       </div>
     </section>
 
+    <section aria-labelledby="diff-title">
+      <h2 id="diff-title">Before and after</h2>
+      <p>
+        The same request, an endpoint that returns an order, written without and with theoldman. The
+        edit checks flag the first three problems as Claude writes; the review catches the two that
+        need a reader.
+      </p>
+      <BeforeAfter />
+    </section>
+
+    <section aria-labelledby="how-title">
+      <h2 id="how-title">How it works</h2>
+      <p>theoldman hooks into Claude Code at each step of a session. It needs no server.</p>
+      <HowItWorks />
+      <GuardDemo />
+    </section>
+
     <section aria-labelledby="rules-title">
       <h2 id="rules-title">Rules</h2>
       <p>
@@ -70,7 +95,7 @@ const actionUrl = `${REPO_URL}/tree/main/action`;
         are the first {RULES_SHOWN} of each group; topic rules for security, databases, tests, docs
         and git load when a task needs them.
       </p>
-      <div class="cards rules">
+      <div class="cards rules" data-reveal>
         {sections.map((section) => (
           <article>
             <h3>{section.title}</h3>
@@ -93,20 +118,20 @@ const actionUrl = `${REPO_URL}/tree/main/action`;
 
     <section aria-labelledby="security-title">
       <h2 id="security-title">Security</h2>
-      <ul class="points">
+      <ul class="points" data-reveal>
         <li>
           Nothing leaves your machine. The hook scripts use only Node built-ins, have no
           dependencies and make no network calls. A test scans the bundled scripts and fails on
           network modules or on running any program other than <code>git</code>.
         </li>
         <li>
-          The guard blocks risky actions before they run: force-push or deleting <code>main</code>,
+          The guard blocks risky actions before they run: force-push or deleting <code>main</code>,{' '}
           <code>--no-verify</code>, <code>rm -rf</code> outside the project, destructive commands
           against a database that is not local, writing <code>.env</code> or private key files, and
           secrets in files or commands. A secret is reported by rule, file and line, never repeated.
         </li>
         <li>
-          Claude cannot pause theoldman or edit its settings, or Claude Code's. Only you can, with
+          Claude cannot pause theoldman or edit its settings, or Claude Code's. Only you can, with{' '}
           <code>/theoldman:off</code> or by editing the files yourself.
         </li>
         <li>If theoldman itself fails, it never blocks your work.</li>
@@ -131,4 +156,5 @@ const actionUrl = `${REPO_URL}/tree/main/action`;
     <span>MIT license</span>
     <a href={REPO_URL}>Source on GitHub</a>
   </footer>
+  <Reveal />
 </Base>

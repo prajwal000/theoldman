@@ -1,21 +1,24 @@
 :root {
-  --bg: #ffffff;
-  --fg: #0a0a0a;
-  --muted: #6b6b6b;
-  --line: #e2e2e2;
-  --panel: #f5f5f5;
-  --mono: ui-monospace, 'SFMono-Regular', Menlo, Consolas, 'Liberation Mono', monospace;
   color-scheme: light dark;
+  --bg: light-dark(#ffffff, #0a0a0a);
+  --fg: light-dark(#0a0a0a, #ffffff);
+  --muted: light-dark(#6b6b6b, #9a9a9a);
+  --line: light-dark(#e2e2e2, #2a2a2a);
+  --panel: light-dark(#f5f5f5, #161616);
+  --bad: light-dark(#b42318, #ff8a80);
+  --bad-bg: light-dark(#fdecea, #2a1414);
+  --good: light-dark(#146c2e, #7ee2a0);
+  --good-bg: light-dark(#e9f6ec, #10261a);
+  --mono: ui-monospace, 'SFMono-Regular', Menlo, Consolas, 'Liberation Mono', monospace;
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --bg: #0a0a0a;
-    --fg: #ffffff;
-    --muted: #9a9a9a;
-    --line: #2a2a2a;
-    --panel: #161616;
-  }
+/* A theme the reader picked overrides the system one. */
+:root[data-theme='light'] {
+  color-scheme: light;
+}
+
+:root[data-theme='dark'] {
+  color-scheme: dark;
 }
 
 *,
@@ -72,6 +75,12 @@ main,
   text-decoration: none;
 }
 
+.links {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+}
+
 footer.bar {
   border-top: 1px solid var(--line);
   margin-top: 4rem;
@@ -107,6 +116,60 @@ h3 {
   color: var(--muted);
 }
 
+/* Theme toggle */
+
+.theme-toggle {
+  display: inline-grid;
+  place-items: center;
+  width: 2.5rem;
+  height: 2.5rem;
+  padding: 0;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: transparent;
+  color: var(--fg);
+  cursor: pointer;
+}
+
+.theme-toggle svg {
+  grid-area: 1 / 1;
+  width: 1.25rem;
+  height: 1.25rem;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+}
+
+/* The icon shows the theme a click switches to. */
+.theme-toggle .icon-sun {
+  display: none;
+}
+
+.theme-toggle .icon-moon {
+  display: block;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme='light']) .theme-toggle .icon-sun {
+    display: block;
+  }
+
+  :root:not([data-theme='light']) .theme-toggle .icon-moon {
+    display: none;
+  }
+}
+
+:root[data-theme='dark'] .theme-toggle .icon-sun {
+  display: block;
+}
+
+:root[data-theme='dark'] .theme-toggle .icon-moon {
+  display: none;
+}
+
+/* Install box */
+
 .install {
   display: flex;
   align-items: stretch;
@@ -137,10 +200,13 @@ h3 {
   cursor: pointer;
 }
 
-.copy:focus-visible {
+.copy:focus-visible,
+.theme-toggle:focus-visible {
   outline: 3px solid var(--muted);
-  outline-offset: -3px;
+  outline-offset: 2px;
 }
+
+/* Cards */
 
 .cards {
   display: grid;
@@ -173,6 +239,216 @@ h3 {
   max-width: 48rem;
 }
 
+/* Before and after */
+
+/* Stacked, so the long code lines fit without scrolling on wide screens. */
+.before-after {
+  display: grid;
+  gap: 1rem;
+}
+
+.panel {
+  margin: 0;
+  min-width: 0;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  overflow: hidden;
+}
+
+.panel figcaption {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 0.5rem;
+  padding: 0.75rem 1rem;
+  border-bottom: 1px solid var(--line);
+  color: var(--muted);
+}
+
+.tag {
+  font-weight: 600;
+}
+
+.before .tag {
+  color: var(--bad);
+}
+
+.after .tag {
+  color: var(--good);
+}
+
+.code {
+  margin: 0;
+  padding: 0.75rem 0;
+  overflow-x: auto;
+  background: var(--panel);
+  font-size: 0.85rem;
+  counter-reset: line;
+  list-style: none;
+}
+
+.code li {
+  padding: 0 1rem 0 0;
+  white-space: pre;
+  counter-increment: line;
+}
+
+.code li::before {
+  content: counter(line);
+  display: inline-block;
+  width: 2.5rem;
+  padding-right: 0.75rem;
+  border-left: 3px solid transparent;
+  color: var(--muted);
+  text-align: right;
+}
+
+.code code {
+  font-size: inherit;
+  overflow-wrap: normal;
+}
+
+.before .code li.flagged {
+  background: var(--bad-bg);
+}
+
+.before .code li.flagged::before {
+  border-left-color: var(--bad);
+}
+
+.after .code li {
+  background: var(--good-bg);
+}
+
+.findings {
+  margin: 0;
+  padding: 0.75rem 1rem;
+  font-size: 0.9rem;
+  list-style: none;
+}
+
+.findings li {
+  display: grid;
+  grid-template-columns: 3.5rem 6.5rem 1fr;
+  gap: 0.5rem;
+  align-items: baseline;
+}
+
+.findings li + li {
+  margin-top: 0.35rem;
+}
+
+.findings .where {
+  color: var(--muted);
+}
+
+.findings .label {
+  font-family: var(--mono);
+  font-size: 0.85em;
+  font-weight: 600;
+}
+
+.findings .critical {
+  color: var(--bad);
+}
+
+.findings.clean {
+  color: var(--good);
+}
+
+/* How it works */
+
+.flow {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 18rem), 1fr));
+  gap: 1rem;
+  margin: 1.5rem 0;
+  padding: 0;
+  list-style: none;
+}
+
+.flow li {
+  position: relative;
+  padding: 1.25rem;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+}
+
+.flow p {
+  margin: 0;
+}
+
+.step {
+  display: inline-grid;
+  place-items: center;
+  width: 1.75rem;
+  height: 1.75rem;
+  margin-bottom: 0.5rem;
+  border-radius: 999px;
+  background: var(--fg);
+  color: var(--bg);
+  font-weight: 700;
+  font-size: 0.9rem;
+}
+
+/* Guard demo */
+
+.terminal {
+  margin: 0;
+  max-width: 48rem;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  overflow: hidden;
+  background: var(--panel);
+  font-size: 0.9rem;
+}
+
+.terminal-bar {
+  display: flex;
+  gap: 0.4rem;
+  padding: 0.6rem 0.75rem;
+  border-bottom: 1px solid var(--line);
+}
+
+.terminal-bar span {
+  width: 0.65rem;
+  height: 0.65rem;
+  border-radius: 999px;
+  background: var(--line);
+}
+
+.terminal-line {
+  display: grid;
+  grid-template-columns: 7rem 1fr;
+  gap: 0.25rem 0.75rem;
+  align-items: baseline;
+  margin: 0;
+  padding: 0.5rem 1rem;
+}
+
+.terminal-line .who {
+  color: var(--muted);
+  font-family: var(--mono);
+  font-size: 0.85em;
+}
+
+.typed {
+  display: inline-block;
+  max-width: 100%;
+  white-space: nowrap;
+  overflow: hidden;
+}
+
+.blocked {
+  color: var(--bad);
+}
+
+.terminal figcaption {
+  padding: 0.75rem 1rem;
+  border-top: 1px solid var(--line);
+  color: var(--muted);
+}
+
 @media (max-width: 30rem) {
   .install {
     flex-direction: column;
@@ -182,5 +458,105 @@ h3 {
     padding: 0.75rem;
     border-left: 0;
     border-top: 1px solid var(--fg);
+  }
+
+  .terminal-line {
+    grid-template-columns: 1fr;
+  }
+
+  .findings li {
+    grid-template-columns: auto 1fr;
+  }
+
+  .findings li > :last-child {
+    grid-column: 1 / -1;
+  }
+}
+
+/*
+ * Motion, only for readers who have not asked for less. Elements are hidden only while the reveal
+ * script marks them pending, so without JavaScript every element is simply shown.
+ */
+@media (prefers-reduced-motion: no-preference) {
+  body {
+    transition:
+      background-color 0.2s ease,
+      color 0.2s ease;
+  }
+
+  [data-reveal] {
+    transition:
+      opacity 0.6s ease,
+      translate 0.6s ease;
+  }
+
+  [data-reveal].pending:not(.visible) {
+    opacity: 0;
+    translate: 0 1rem;
+  }
+
+  /* Code lines appear one by one, as if typed, then the findings. */
+  .before-after.visible .code li,
+  .before-after.visible .findings {
+    animation: line-in 0.35s ease both;
+    animation-delay: calc(0.3s + var(--i) * 0.12s);
+  }
+
+  .before-after.visible .after .code li,
+  .before-after.visible .after .findings {
+    animation-delay: calc(1.4s + var(--i) * 0.12s);
+  }
+
+  .before-after.visible .before .code li.flagged {
+    animation:
+      line-in 0.35s ease both,
+      flag 1.2s ease both;
+    animation-delay: calc(0.3s + var(--i) * 0.12s), calc(1.3s + var(--i) * 0.12s);
+  }
+
+  /* The steps light up in order. */
+  .flow.visible li {
+    animation: step-on 0.5s ease both;
+    animation-delay: calc(var(--i) * 0.15s);
+  }
+
+  /* The command types out, then the block appears. */
+  .terminal.visible .typed {
+    animation: type calc(var(--chars) * 0.05s) steps(var(--chars), end) 0.4s both;
+  }
+
+  .terminal.visible .blocked {
+    animation: line-in 0.4s ease both;
+    animation-delay: calc(0.6s + var(--chars) * 0.05s);
+  }
+
+  @keyframes line-in {
+    from {
+      opacity: 0;
+      translate: -0.5rem 0;
+    }
+  }
+
+  @keyframes flag {
+    from {
+      background-color: transparent;
+    }
+  }
+
+  @keyframes step-on {
+    from {
+      opacity: 0.3;
+      translate: 0 0.5rem;
+    }
+  }
+
+  @keyframes type {
+    from {
+      width: 0;
+    }
+
+    to {
+      width: calc(var(--chars) * 1ch);
+    }
   }
 }
