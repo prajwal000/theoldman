@@ -1,0 +1,28 @@
+---
+import { GUARD_COMMAND, GUARD_REASON } from '../lib/showcase';
+
+const [ruleId, ...rest] = GUARD_REASON.split(': ');
+---
+
+<figure class="terminal" data-reveal aria-label="The guard blocking a force-push">
+  <div class="terminal-bar" aria-hidden="true">
+    <span></span>
+    <span></span>
+    <span></span>
+  </div>
+  <p class="terminal-line">
+    <span class="who">Claude runs</span>
+    <code class="typed" style={`--chars: ${String(GUARD_COMMAND.length)}`}>
+      {GUARD_COMMAND}
+    </code>
+  </p>
+  <p class="terminal-line blocked">
+    <span class="who">theoldman</span>
+    <span>
+      <strong>Blocked. {ruleId}:</strong> {rest.join(': ')}
+    </span>
+  </p>
+  <figcaption>
+    The command never runs. Claude gets the reason and pushes to a branch instead.
+  </figcaption>
+</figure>

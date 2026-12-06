@@ -1,0 +1,62 @@
+---
+import {
+  AFTER_CODE,
+  BEFORE_CODE,
+  CHECK_FINDINGS,
+  EXAMPLE_PATH,
+  REVIEW_FINDINGS,
+} from '../lib/showcase';
+import { splitInlineCode } from '../lib/rules';
+
+const findings = [...CHECK_FINDINGS, ...REVIEW_FINDINGS].sort((a, b) => a.line - b.line);
+const flagged = new Set(findings.map((finding) => finding.line));
+---
+
+<div class="before-after" data-reveal>
+  <figure class="panel before">
+    <figcaption>
+      <span class="tag">Without theoldman</span>
+      <code>{EXAMPLE_PATH}</code>
+    </figcaption>
+    <ol class="code">
+      {BEFORE_CODE.map((line, index) => (
+        <li class:list={{ flagged: flagged.has(index + 1) }} style={`--i: ${String(index)}`}>
+          <code>{line}</code>
+        </li>
+      ))}
+    </ol>
+    <ul class="findings" style={`--i: ${String(BEFORE_CODE.length)}`}>
+      {findings.map((finding) => (
+        <li>
+          <span class="where">line {finding.line}</span>
+          <span class:list={['label', { critical: finding.label === 'Critical' }]}>
+            {finding.label}
+          </span>
+          <span>
+            {splitInlineCode(finding.note).map((part) =>
+              part.code ? <code>{part.text}</code> : part.text,
+            )}
+          </span>
+        </li>
+      ))}
+    </ul>
+  </figure>
+
+  <figure class="panel after">
+    <figcaption>
+      <span class="tag">With theoldman</span>
+      <code>{EXAMPLE_PATH}</code>
+    </figcaption>
+    <ol class="code">
+      {AFTER_CODE.map((line, index) => (
+        <li style={`--i: ${String(index)}`}>
+          <code>{line}</code>
+        </li>
+      ))}
+    </ol>
+    <p class="findings clean" style={`--i: ${String(AFTER_CODE.length)}`}>
+      The edit checks find nothing. The route checks who is signed in, scopes the query to them and
+      lets Prisma build the SQL.
+    </p>
+  </figure>
+</div>
