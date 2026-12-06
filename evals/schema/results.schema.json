@@ -65,9 +65,23 @@
     },
     "claudeCode": { "type": "string", "pattern": "^\\d+\\.\\d+\\.\\d+$" },
     "notes": { "type": "array", "items": { "type": "string" } },
+    "rawRuns": { "$ref": "#/$defs/rawRuns" },
     "tasks": { "type": "array", "minItems": 1, "items": { "$ref": "#/$defs/task" } }
   },
   "$defs": {
+    "rawRuns": {
+      "description": "The zip of the raw run folders on a GitHub Release, and its SHA-256. pack-runs adds it to published results after scoring.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["url", "sha256"],
+      "properties": {
+        "url": {
+          "type": "string",
+          "pattern": "^https://github\\.com/[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+/releases/download/[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+\\.zip$"
+        },
+        "sha256": { "type": "string", "pattern": "^[0-9a-f]{64}$" }
+      }
+    },
     "modelId": {
       "description": "An exact Anthropic API model ID, Bedrock model or inference profile ID, or Bedrock ARN.",
       "type": "string",

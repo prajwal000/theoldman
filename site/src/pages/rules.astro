@@ -1,0 +1,204 @@
+---
+import ruleIdsFile from '../../../plugin/skills/oldman-rules/rule-ids.md?raw';
+import coreSkill from '../../../plugin/skills/oldman-rules/SKILL.md?raw';
+import databaseSkill from '../../../plugin/skills/oldman-database/SKILL.md?raw';
+import docsSkill from '../../../plugin/skills/oldman-docs/SKILL.md?raw';
+import gitSkill from '../../../plugin/skills/oldman-git/SKILL.md?raw';
+import securitySkill from '../../../plugin/skills/oldman-security/SKILL.md?raw';
+import testingSkill from '../../../plugin/skills/oldman-testing/SKILL.md?raw';
+import Footer from '../components/Footer.astro';
+import Header from '../components/Header.astro';
+import Motion from '../components/Motion.astro';
+import Base from '../layouts/Base.astro';
+import { REPO_URL } from '../lib/install';
+import { parseRuleIds, parseSkill, splitInlineCode } from '../lib/rules';
+
+const skillUrl = (name: string, file = 'SKILL.md'): string =>
+  `${REPO_URL}/blob/main/plugin/skills/${name}/${file}`;
+const core = parseSkill(coreSkill);
+const topics = [securitySkill, databaseSkill, testingSkill, docsSkill, gitSkill].map(parseSkill);
+const catalogue = parseRuleIds(ruleIdsFile);
+// The description names when Claude loads the skill: "Use when ...".
+const whenLoaded = (description: string): string =>
+  /\bUse (?:when|whenever)\b.*$/.exec(description)?.[0] ?? description;
+---
+
+<Base
+  title="Rules: theoldman"
+  description="Every rule theoldman gives Claude, the topic rules it loads when a task needs them, and the rule IDs its checks report."
+>
+  <Header current="/rules" />
+
+  <main>
+    <section class="page-head">
+      <div class="container">
+        <span class="eyebrow">Rules</span>
+        <h1>
+          The rules, <span>in full.</span>
+        </h1>
+        <p class="lead">
+          This page is built from theoldman's skill files, so it always shows what Claude is given.
+          The core rules apply to all code; topic rules load when a task needs them; the rule IDs
+          are what the checks report.
+        </p>
+        <nav class="toc" aria-label="On this page">
+          <a href="#core">Core rules</a>
+          <a href="#topics">Topic rules</a>
+          <a href="#ids">Rule IDs</a>
+        </nav>
+      </div>
+    </section>
+
+    <section id="core" class="section" aria-labelledby="core-title">
+      <div class="container">
+        <div class="section-head left">
+          <h2 id="core-title">Core rules</h2>
+          {core.intro.map((paragraph) => (
+            <p>{paragraph}</p>
+          ))}
+          <p>
+            <a href={skillUrl(core.name)}>Source: {core.name}/SKILL.md</a>
+          </p>
+        </div>
+        <div class="doc-grid" data-reveal data-stagger>
+          {core.sections.map((section) => (
+            <article class="card doc">
+              <h3>{section.title}</h3>
+              {section.blocks.map((block) =>
+                block.kind === 'paragraph' ? (
+                  <p>
+                    {splitInlineCode(block.text).map((part) =>
+                      part.code ? <code>{part.text}</code> : part.text,
+                    )}
+                  </p>
+                ) : (
+                  <ul>
+                    {block.items.map((item) => (
+                      <li>
+                        {splitInlineCode(item).map((part) =>
+                          part.code ? <code>{part.text}</code> : part.text,
+                        )}
+                      </li>
+                    ))}
+                  </ul>
+                ),
+              )}
+            </article>
+          ))}
+        </div>
+      </div>
+    </section>
+
+    <section id="topics" class="section tinted" aria-labelledby="topics-title">
+      <div class="container">
+        <div class="section-head left">
+          <h2 id="topics-title">Topic rules</h2>
+          <p>
+            Claude loads these when a task touches the topic. Each skill file also has a bad and a
+            good example.
+          </p>
+        </div>
+        {topics.map((topic) => (
+          <article class="topic" id={topic.name} data-reveal>
+            <div class="topic-head">
+              <h3>{topic.title}</h3>
+              <p class="muted">{whenLoaded(topic.description)}</p>
+              {topic.intro.map((paragraph) => (
+                <p>{paragraph}</p>
+              ))}
+              <a href={skillUrl(topic.name)}>Source and examples: {topic.name}/SKILL.md</a>
+            </div>
+            <div class="topic-lists">
+              {topic.sections.map((section) => (
+                <div class="card doc">
+                  <h4>{section.title}</h4>
+                  {section.blocks.map((block) =>
+                    block.kind === 'list' ? (
+                      <ul>
+                        {block.items.map((item) => (
+                          <li>
+                            {splitInlineCode(item).map((part) =>
+                              part.code ? <code>{part.text}</code> : part.text,
+                            )}
+                          </li>
+                        ))}
+                      </ul>
+                    ) : (
+                      <p>
+                        {splitInlineCode(block.text).map((part) =>
+                          part.code ? <code>{part.text}</code> : part.text,
+                        )}
+                      </p>
+                    ),
+                  )}
+                </div>
+              ))}
+            </div>
+          </article>
+        ))}
+      </div>
+    </section>
+
+    <section id="ids" class="section" aria-labelledby="ids-title">
+      <div class="container">
+        <div class="section-head left">
+          <h2 id="ids-title">Rule IDs</h2>
+          <p>
+            Each finding names its rule ID, file and line, such as{' '}
+            <code>OLDMAN-Q01 src/app.ts:12</code>. What the actions mean:
+          </p>
+          <dl class="actions">
+            {catalogue.actions.map((action) => (
+              <div>
+                <dt>{action.name}</dt>
+                <dd>{action.meaning}</dd>
+              </div>
+            ))}
+          </dl>
+          <p>
+            <a href={skillUrl(core.name, 'rule-ids.md')}>Source: {core.name}/rule-ids.md</a>
+          </p>
+        </div>
+        {catalogue.groups.map((group) => (
+          <div class="id-group" data-reveal>
+            <h3>{group.title}</h3>
+            <p class="muted">{group.when}</p>
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th scope="col">ID</th>
+                    <th scope="col">Action</th>
+                    <th scope="col">Catches</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {group.rules.map((rule) => (
+                    <tr id={rule.id}>
+                      <th scope="row">
+                        <code>{rule.id}</code>
+                      </th>
+                      <td>
+                        <span class:list={['label', { critical: rule.action === 'Block' }]}>
+                          {rule.action}
+                        </span>
+                      </td>
+                      <td>
+                        {splitInlineCode(rule.catches).map((part) =>
+                          part.code ? <code>{part.text}</code> : part.text,
+                        )}
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          </div>
+        ))}
+      </div>
+    </section>
+  </main>
+
+  <Footer />
+  <Motion />
+</Base>

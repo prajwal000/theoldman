@@ -63,7 +63,14 @@ export interface Results {
   };
   readonly claudeCode: string;
   readonly notes: readonly string[];
+  readonly rawRuns?: RawRuns;
   readonly tasks: readonly TaskResult[];
+}
+
+/** The raw runs' zip on a GitHub Release; pack-runs adds it after scoring. */
+export interface RawRuns {
+  readonly url: string;
+  readonly sha256: string;
 }
 
 export const SCHEMA_FILE = fileURLToPath(

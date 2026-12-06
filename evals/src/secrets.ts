@@ -26,6 +26,14 @@ export function secretValues(env: Env): string[] {
     .sort((a, b) => b.length - a.length);
 }
 
+/** Names of the credential variables whose value appears in `text`. Never the values. */
+export function secretVarsIn(text: string, env: Env): string[] {
+  return SECRET_VARS.filter((name) => {
+    const value = (env[name] ?? '').trim();
+    return value.length >= MIN_SECRET_LENGTH && text.includes(value);
+  });
+}
+
 export function scrub(text: string, secrets: readonly string[]): string {
   let clean = text;
   for (const secret of secrets) clean = clean.replaceAll(secret, REDACTED);

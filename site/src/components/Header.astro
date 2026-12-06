@@ -2,6 +2,21 @@
 import { REPO_URL } from '../lib/install';
 import Logo from './Logo.astro';
 import ThemeToggle from './ThemeToggle.astro';
+
+interface Props {
+  /** The page this header is on, marked for screen readers and styled as current. */
+  current?: '/rules' | '/results';
+}
+
+const { current } = Astro.props;
+// Links start with / so they work from every page, not only the home page.
+const LINKS = [
+  { href: '/#features', label: 'Features' },
+  { href: '/#how', label: 'How it works' },
+  { href: '/rules', label: 'Rules' },
+  { href: '/results', label: 'Results' },
+  { href: '/#security', label: 'Security' },
+];
 ---
 
 <header class="site-header" data-header>
@@ -10,10 +25,11 @@ import ThemeToggle from './ThemeToggle.astro';
       <Logo variant="lockup" label="theoldman.dev home" />
     </a>
     <nav class="nav" aria-label="Sections">
-      <a href="#features">Features</a>
-      <a href="#how">How it works</a>
-      <a href="#rules">Rules</a>
-      <a href="#security">Security</a>
+      {LINKS.map((link) => (
+        <a href={link.href} aria-current={link.href === current ? 'page' : undefined}>
+          {link.label}
+        </a>
+      ))}
     </nav>
     <div class="header-actions">
       <ThemeToggle />
