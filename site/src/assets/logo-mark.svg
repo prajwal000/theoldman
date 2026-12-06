@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512" role="img" aria-label="theoldman">
+
+  <g transform="translate(0 -24)">
+  <g fill="none" stroke="#0A0A0A" stroke-width="20" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M136 288 C136 166 192 124 256 124 C320 124 376 166 376 288 C376 380 324 432 256 432 C188 432 136 380 136 288 Z"/>
+    <circle cx="208" cy="276" r="34"/>
+    <circle cx="304" cy="276" r="34"/>
+    <path d="M242 272 C249 264 263 264 270 272"/>
+  </g>
+  <g fill="none" stroke="#0A0A0A" stroke-width="20" stroke-linecap="butt">
+    <path d="M136 254 C110 252 106 310 138 316"/>
+    <path d="M376 254 C402 252 406 310 374 316"/>
+  </g>
+  <g fill="none" stroke="#0A0A0A" stroke-width="12" stroke-linecap="round">
+    <path d="M218 176 C240 168 272 168 294 176"/>
+    <path d="M230 196 C246 191 266 191 282 196"/>
+    <path d="M178 222 C194 210 216 210 232 220"/>
+    <path d="M334 222 C318 210 296 210 280 220"/>
+    <path d="M254 296 C250 308 250 316 262 318"/>
+  </g>
+  <path fill="#0A0A0A" transform="translate(256 358) scale(0.86) translate(-256 -360)" d="M256 342 C238 330 210 330 192 344 C178 356 172 374 176 392 C186 378 206 370 228 372 C240 373 250 368 256 360 C262 368 272 373 284 372 C306 370 326 378 336 392 C340 374 334 356 320 344 C302 330 274 330 256 342 Z"/>
+  </g>
+
+</svg>

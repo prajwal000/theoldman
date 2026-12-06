@@ -20,6 +20,13 @@ export const BEFORE_CODE = [
   '}',
 ];
 
+/** The check hook's report on BEFORE_CODE, line for line, as Claude receives it. */
+export const CHECK_REPORT = [
+  `OLDMAN-C01 ${EXAMPLE_PATH}:4 Move change notes to the commit message; a comment should say why the code is as it is.`,
+  `OLDMAN-Q01 ${EXAMPLE_PATH}:1 Replace any with a real type, or with unknown and a type guard.`,
+  `OLDMAN-Q02 ${EXAMPLE_PATH}:3 Remove the console.log or console.debug, or use the project's logger.`,
+];
+
 /** What theoldman's edit checks report on BEFORE_CODE, in line order. */
 export const CHECK_FINDINGS: Finding[] = [
   { line: 1, label: 'OLDMAN-Q01', note: '`any` instead of a real type' },

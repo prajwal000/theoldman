@@ -5,13 +5,14 @@ const [ruleId, ...rest] = GUARD_REASON.split(': ');
 ---
 
 <figure class="terminal" data-reveal aria-label="The guard blocking a force-push">
-  <div class="terminal-bar" aria-hidden="true">
-    <span></span>
-    <span></span>
-    <span></span>
+  <div class="window-bar" aria-hidden="true">
+    <i></i>
+    <i></i>
+    <i></i>
+    <span>claude</span>
   </div>
   <p class="terminal-line">
-    <span class="who">Claude runs</span>
+    <span class="who">claude runs</span>
     <code class="typed" style={`--chars: ${String(GUARD_COMMAND.length)}`}>
       {GUARD_COMMAND}
     </code>

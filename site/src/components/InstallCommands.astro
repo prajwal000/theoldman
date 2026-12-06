@@ -1,10 +1,17 @@
 ---
 import { INSTALL_COMMANDS } from '../lib/install';
+
+interface Props {
+  /** Needed when the commands appear more than once on a page. */
+  id?: string;
+}
+
+const { id = 'install-commands' } = Astro.props;
 ---
 
 <div class="install">
-  <pre><code id="install-commands">{INSTALL_COMMANDS.join('\n')}</code></pre>
-  <button type="button" class="copy" data-copy-target="install-commands">
+  <pre><code id={id}>{INSTALL_COMMANDS.join('\n')}</code></pre>
+  <button type="button" class="copy" data-copy-target={id}>
     Copy
   </button>
 </div>

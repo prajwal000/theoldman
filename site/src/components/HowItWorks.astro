@@ -29,18 +29,21 @@ const STEPS = [
 ];
 ---
 
-<ol class="flow" data-reveal>
-  {STEPS.map((step, index) => (
-    <li style={`--i: ${String(index)}`}>
-      <span class="step" aria-hidden="true">
-        {index + 1}
-      </span>
-      <h3>{step.when}</h3>
-      <p>
-        {splitInlineCode(step.what).map((part) =>
-          part.code ? <code>{part.text}</code> : part.text,
-        )}
-      </p>
-    </li>
-  ))}
-</ol>
+<div class="flow-wrap" data-flow>
+  <span class="flow-progress" aria-hidden="true"></span>
+  <ol class="flow">
+    {STEPS.map((step, index) => (
+      <li data-reveal>
+        <span class="step" aria-hidden="true">
+          {index + 1}
+        </span>
+        <h3>{step.when}</h3>
+        <p>
+          {splitInlineCode(step.what).map((part) =>
+            part.code ? <code>{part.text}</code> : part.text,
+          )}
+        </p>
+      </li>
+    ))}
+  </ol>
+</div>

@@ -141,6 +141,33 @@ describe('home page', () => {
     for (const selector of hidden) expect(selector).toContain('.pending');
   });
 
+  it('shows the brand logo in the header and footer, drawn in the theme colour', () => {
+    const header = /<header[\s\S]*?<\/header>/.exec(html)?.[0] ?? '';
+    const footer = /<footer[\s\S]*?<\/footer>/.exec(html)?.[0] ?? '';
+    expect(header).toMatch(
+      /<svg class="logo lockup[^"]*" role="img" aria-label="theoldman\.dev home"/,
+    );
+    expect(footer).toMatch(/<svg class="logo lockup[^"]*" role="img" aria-label="theoldman\.dev"/);
+    // A fixed colour inside an inline logo or icon would vanish against one of the two themes.
+    for (const [svg] of html.matchAll(/<svg[\s\S]*?<\/svg>/g)) {
+      expect(svg).not.toMatch(/(?:fill|stroke)="#/);
+    }
+  });
+
+  it('uses only greys, the brand colours', () => {
+    // #rgb and #rgba are short for #rrggbb and #rrggbbaa; the alpha does not change the hue.
+    const channels = (hex: string): string[] => {
+      const full = hex.length <= 4 ? hex.replace(/./g, '$&$&') : hex;
+      return [full.slice(0, 2), full.slice(2, 4), full.slice(4, 6)];
+    };
+    const colours = [...css.matchAll(/#([0-9a-f]{3,8})\b/gi)].map(([, hex = '']) => hex);
+    expect(colours.length).toBeGreaterThan(0);
+    for (const hex of colours) expect(new Set(channels(hex.toLowerCase())).size, `#${hex}`).toBe(1);
+    for (const [colour, r, g, b] of css.matchAll(/rgba?\((\d+)[ ,]+(\d+)[ ,]+(\d+)/g)) {
+      expect(r === g && g === b, colour).toBe(true);
+    }
+  });
+
   it('loads nothing from other sites and keeps no cookies or tracking', () => {
     const external =
       /<(?:script|link|img|iframe|source|video|audio)\b[^>]*\b(?:src|href)="(?:https?:)?\/\//;

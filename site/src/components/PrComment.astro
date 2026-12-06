@@ -1,0 +1,27 @@
+---
+import { BEFORE_CODE, EXAMPLE_PATH, REVIEW_FINDINGS } from '../lib/showcase';
+import Logo from './Logo.astro';
+
+const finding = REVIEW_FINDINGS.find((item) => item.note.includes('SQL'));
+if (finding === undefined) throw new Error('showcase has no SQL finding to show');
+const line = BEFORE_CODE[finding.line - 1] ?? '';
+---
+
+<figure class="pr" data-reveal aria-label="A review comment on a pull request">
+  <div class="pr-head">
+    <Logo variant="mark" />
+    <div>
+      <strong>theoldman</strong>{' '}
+      <span>
+        commented on {EXAMPLE_PATH} line {finding.line}
+      </span>
+    </div>
+  </div>
+  <div class="pr-body">
+    <pre><code>{line.trim()}</code></pre>
+    <p>
+      <span class="label critical">{finding.label}</span> {finding.note}.
+    </p>
+    <p class="muted">Pass the id as a parameter, or use the ORM, so input is never read as SQL.</p>
+  </div>
+</figure>

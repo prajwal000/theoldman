@@ -1,0 +1,61 @@
+---
+import { CHECK_REPORT, EXAMPLE_PATH, REVIEW_FINDINGS } from '../lib/showcase';
+import Logo from './Logo.astro';
+
+interface Line {
+  who: 'you' | 'claude' | 'theoldman';
+  text: string;
+  done?: boolean;
+}
+
+const review = REVIEW_FINDINGS.map((finding) => `line ${String(finding.line)}`).join(' and ');
+const LINES: Line[] = [
+  { who: 'you', text: 'Add an endpoint that returns an order by id.' },
+  { who: 'claude', text: `Write ${EXAMPLE_PATH}` },
+  ...CHECK_REPORT.map((text): Line => ({ who: 'theoldman', text })),
+  { who: 'claude', text: `Fixed ${String(CHECK_REPORT.length)} findings. Finishing up.` },
+  {
+    who: 'theoldman',
+    text: `Review: ${String(REVIEW_FINDINGS.length)} Critical, on ${review}. No ownership check; SQL built from the query string.`,
+  },
+  {
+    who: 'claude',
+    text: 'Scoped the query to the signed-in user and let Prisma build the SQL. All checks pass.',
+    done: true,
+  },
+];
+---
+
+<div class="stage">
+  <figure class="window" aria-label="A Claude Code session with theoldman installed">
+    <div class="window-bar" aria-hidden="true">
+      <i></i>
+      <i></i>
+      <i></i>
+      <span>claude</span>
+    </div>
+    <ol class="session">
+      {LINES.map((line, index) => (
+        <li
+          class:list={{ 'from-oldman': line.who === 'theoldman', done: line.done }}
+          style={`--i: ${String(index)}`}
+        >
+          <span class="who">{line.who}</span>
+          <span class="text">{line.text}</span>
+        </li>
+      ))}
+    </ol>
+  </figure>
+  <div class="float-card one" aria-hidden="true">
+    <Logo variant="mark" />
+    <div>
+      <strong>{CHECK_REPORT.length} findings</strong>caught as Claude wrote
+    </div>
+  </div>
+  <div class="float-card two" aria-hidden="true">
+    <Logo variant="mark" />
+    <div>
+      <strong>0 network calls</strong>everything runs locally
+    </div>
+  </div>
+</div>

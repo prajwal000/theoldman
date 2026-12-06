@@ -8,6 +8,7 @@ import {
   AFTER_CODE,
   BEFORE_CODE,
   CHECK_FINDINGS,
+  CHECK_REPORT,
   EXAMPLE_PATH,
   GUARD_COMMAND,
   GUARD_REASON,
@@ -56,6 +57,7 @@ describe('home page showcase', () => {
     });
     const shown = CHECK_FINDINGS.map(({ label, line }) => ({ label, path: EXAMPLE_PATH, line }));
     expect(reported.sort((a, b) => a.line - b.line)).toEqual(shown);
+    expect(reason.split('\n')).toEqual(CHECK_REPORT);
   });
 
   it('shows after code that the edit checks pass', () => {
