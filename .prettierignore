@@ -2,3 +2,5 @@
 plugin/scripts/
 # Rule fixtures: their line numbers are part of the test, so they must not be reformatted.
 packages/hooks/test/fixtures/
+# release-please rewrites it with JSON.stringify on each release; a test keeps it in that format.
+plugin/.claude-plugin/plugin.json

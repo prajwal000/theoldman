@@ -24,6 +24,11 @@ describe('release-please setup', () => {
     expect(plugin).toMatchObject({ version });
   });
 
+  it('keeps plugin.json in the format release-please writes, so a release changes only the version', () => {
+    const text = read('plugin/.claude-plugin/plugin.json');
+    expect(text).toBe(`${JSON.stringify(plugin, null, 2)}\n`);
+  });
+
   it('bumps plugin.json, tags v<version>, and leaves the hand-kept changelog alone', () => {
     expect(config).toMatchObject({
       'include-component-in-tag': false,
