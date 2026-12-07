@@ -9,8 +9,6 @@
 
 Senior-developer rules, guards and reviews for Claude Code.
 
-> Status: in development. Not ready for use yet.
-
 theoldman is a Claude Code plugin. Once installed, every request in Claude Code goes through it:
 
 - **Builder:** Claude writes code that follows senior-dev rules: no filler comments, strict types, tests, docs kept in sync.
@@ -18,6 +16,8 @@ theoldman is a Claude Code plugin. Once installed, every request in Claude Code 
 - **Reviewer:** before Claude says "done", the change is reviewed and only confirmed issues are sent back to fix. The same review runs on pull requests in CI.
 
 Nothing leaves your machine. The hook scripts have no dependencies and make no network calls.
+
+Version 0.1 works in Claude Code only, and its rules target TypeScript and JavaScript projects: Node, Next.js, React, Prisma and Postgres.
 
 ## Install
 
@@ -40,6 +40,33 @@ Requires Claude Code 2.1.332 or later and Node 22.13+.
 | `/theoldman:on`     | Turns them back on.                                                                                                                                                                                                                        |
 
 `init`, `off` and `on` only run when you type them: Claude cannot start them, and the guard blocks it from pausing or resuming theoldman any other way (OLDMAN-G08). The first time you run a command that starts a script, Claude Code asks you to allow it.
+
+## Configuration
+
+`/theoldman:init` writes `.theoldman.json` in the project root. Without the file theoldman uses the defaults; if the file is not valid JSON or has an unknown key, theoldman warns and uses the defaults.
+
+```json
+{
+  "level": "standard",
+  "stack": ["typescript", "nextjs", "prisma"],
+  "disable": [],
+  "ignorePaths": ["**/generated/**", "**/*.lock", "**/vendor/**"],
+  "review": { "onStop": true, "lightMaxLines": 40 },
+  "maxFeedbackRounds": 2
+}
+```
+
+| Key                    | Default                                            | What it does                                                                                   |
+| ---------------------- | -------------------------------------------------- | ---------------------------------------------------------------------------------------------- |
+| `level`                | `"standard"`                                       | `quick` keeps the guards and edit checks and turns off the review and the session-start rules. |
+| `stack`                | found in `package.json`                            | The stack named in the session-start summary.                                                  |
+| `disable`              | `[]`                                               | Rule IDs to turn off, such as `"OLDMAN-C03"`.                                                  |
+| `ignorePaths`          | `["**/generated/**", "**/*.lock", "**/vendor/**"]` | Paths the edit checks and the review skip.                                                     |
+| `review.onStop`        | `true`                                             | `false` turns off the review before Claude finishes.                                           |
+| `review.lightMaxLines` | `40`                                               | Code changes up to this many lines get a light review; `0` turns light reviews off.            |
+| `maxFeedbackRounds`    | `2`                                                | How many times per session theoldman asks for fixes of one kind.                               |
+
+The level `strict` and the keys `review.maxNits` and `review.docsWriterModel` are accepted but have no effect in 0.1.0.
 
 ## Rules at session start and with each prompt
 
@@ -108,8 +135,11 @@ The evals in `evals/` measure Claude Code with and without theoldman. Tasks live
 
 The bundles in `plugin/scripts` are committed, because the plugin installs from git with no build step. Run `pnpm build` after changing hook code and commit the result.
 
+Releases come from [release-please](https://github.com/googleapis/release-please). It keeps a pull request open that bumps the version in `plugin/.claude-plugin/plugin.json`, from the Conventional Commits merged to `main`. Before merging it, move the `Unreleased` entries in `CHANGELOG.md` under the new version on `main`, then close and reopen the release pull request once so CI runs (a pull request opened by a workflow does not start other workflows). Merging it tags the commit `v<version>` and publishes a GitHub Release. Claude Code updates an installed copy only when that version changes.
+
 ## Docs
 
+- [Changelog](CHANGELOG.md)
 - [Decisions](docs/adr/)
 
 ## License

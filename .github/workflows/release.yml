@@ -1,0 +1,30 @@
+name: Release
+
+# release-please keeps one pull request open that bumps the plugin version from the Conventional
+# Commits merged to main. Merging it tags that commit v<version> and publishes a GitHub Release.
+# CHANGELOG.md is kept by hand in Keep a Changelog format, so release-please does not write it.
+# A pull request opened with GITHUB_TOKEN does not start CI: close and reopen it to run the checks.
+on:
+  push:
+    branches: [main]
+
+permissions: {}
+
+concurrency:
+  group: release
+  cancel-in-progress: false
+
+jobs:
+  release-please:
+    name: release-please
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write # to push the release branch, the tag and the GitHub Release
+      issues: write # to create the autorelease labels
+      pull-requests: write # to open and update the release pull request
+    steps:
+      - uses: googleapis/release-please-action@45996ed1f6d02564a971a2fa1b5860e934307cf7 # v5.0.0
+        with:
+          config-file: release-please-config.json
+          manifest-file: .release-please-manifest.json

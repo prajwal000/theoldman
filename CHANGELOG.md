@@ -6,6 +6,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+## [0.1.0] - 2026-12-07
+
 ### Added
 
 - Plugin manifest and marketplace, installable with `/plugin install theoldman@theoldman`.
@@ -41,3 +43,6 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 - `pnpm --filter evals run pack-runs -- <results file> --tag <tag>` zips the run folders a results file names for a GitHub Release, and records the zip's URL and SHA-256 in the results file. It refuses any file that looks like a secret or holds a provider credential from the environment.
 - Session state is kept in `.theoldman/`, which holds its own `.gitignore` so git ignores it without changes to the project's `.gitignore`.
 - The command guard also checks `bash -c`, `cmd /c` and `pwsh -Command` strings, `package.json` scripts started with `npm run`, `pnpm` or `yarn`, and `cd` earlier on the same line. Turn any rule off with `disable` in `.theoldman.json`.
+
+[Unreleased]: https://github.com/prajwal000/theoldman/compare/v0.1.0...HEAD
+[0.1.0]: https://github.com/prajwal000/theoldman/releases/tag/v0.1.0
